@@ -17,12 +17,12 @@ MonoBehaviour:
   playerBoundary:
     isRestricting: 1
     boundaries:
-    - direction: 1
-      limit: -87
     - direction: 2
       limit: -42
     - direction: 3
       limit: 18
+    - direction: 1
+      limit: -87
   restrictedInteractions: 
   objectiveOutline: 0
   encounterSourceForObjective: 2

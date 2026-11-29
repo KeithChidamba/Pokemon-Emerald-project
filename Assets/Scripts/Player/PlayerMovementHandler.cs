@@ -25,7 +25,6 @@ public class PlayerMovementHandler : MonoBehaviour,IInjectable
     [SerializeField] private float runSpeed = 6f;
     private const float BikeSpeed = 10f;
     public bool runningInput;
-    [SerializeField] bool canRun = true;
     public bool usingBike;
     public bool canUseBike = true;
     private bool _canSwitchMovement;
@@ -75,22 +74,9 @@ public class PlayerMovementHandler : MonoBehaviour,IInjectable
         _dialogueHandler.OnDialogueEnded += (interaction) => AllowPlayerMovement(MovementRestrictor.Dialogue,0.35f);
         _overworldActions.OnActionComplete += () => AllowPlayerMovement(MovementRestrictor.OverworldAction,0.35f);
         positionBoundary = new PlayerBoundary { isRestricting = false };
-        canRun = true;
+       
     }
 
-    public void AllowRunning()
-    {
-        canRun = true;
-    }
-    public void PreventRunning()
-    {
-        canRun = false;
-        runningInput = false;
-        _canSwitchMovement = false;
-        var idle = yAxisInput == 0 && xAxisInput == 0;
-        if (!idle) animationManager.ChangeAnimationState(PlayerAnimationState.PlayerWalk);
-        movementSpeed = walkSpeed;
-    }
     private void SnapToPosition()
     {
         canMove = false;
@@ -242,7 +228,7 @@ public class PlayerMovementHandler : MonoBehaviour,IInjectable
 
     private void HandleRunInputs()
     {
-        if (usingBike || !canRun) return;
+        if (usingBike) return;
         var idle = yAxisInput == 0 && xAxisInput == 0;
         if (InputSourceHandler.InputPressed(ControlEvent.Exit) && !runningInput)
         {

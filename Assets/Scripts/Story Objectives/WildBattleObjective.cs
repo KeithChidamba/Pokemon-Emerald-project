@@ -33,8 +33,7 @@ public class WildBattleObjective : StoryObjective
 
         if (forcePokemonToFight)
         {
-            _wildPokemon.SetBehavior(BattleAiBehaviorMode.Controlled);
-            _wildPokemon.AssignBehaviorAction(_wildPokemon.UseRandomMove);
+            _battleHandler.OnBattleStarted += ForcePokemonToFight;
         }
         
         if (objectiveOutline == BattleObjectiveOutline.BeatWildPokemon)
@@ -47,6 +46,11 @@ public class WildBattleObjective : StoryObjective
             dialogueHandler.DisplayObjectiveText($"Go catch a {pokemonForObjective.pokemonName}");
             _pokemonOperationsHandler.OnPokeballUsed += CheckIfPokemonCaught;
         }
+    }
+    private void ForcePokemonToFight()
+    {
+        _wildPokemon.SetBehavior(BattleAiBehaviorMode.Controlled);
+        _wildPokemon.AssignBehaviorAction(_wildPokemon.UseRandomMove);
     }
     private void CheckIfPokemonCaught(Pokemon pokemon,bool isCaught)
     {
@@ -76,6 +80,10 @@ public class WildBattleObjective : StoryObjective
     private void CheckIfWin(bool hasWon)
     {
         if (!hasWon) return;
+        if (forcePokemonToFight)
+        {
+            _battleHandler.OnBattleStarted -= ForcePokemonToFight;
+        }
         _encounterHandler.OnEncounterTriggered -= CheckEncounter;
         _battleHandler.OnWildBattleResult -= CheckIfWin;
         ClearObjective();

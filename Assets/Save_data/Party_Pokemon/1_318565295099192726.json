@@ -12,7 +12,7 @@
     "isShiny": false,
     "hasGender": true,
     "gender": 1,
-    "hp": 30.0,
+    "hp": 27.0,
     "maxHp": 30.0,
     "attack": 19.0,
     "defense": 16.0,

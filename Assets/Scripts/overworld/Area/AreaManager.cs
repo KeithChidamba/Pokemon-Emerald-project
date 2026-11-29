@@ -13,12 +13,14 @@ public class AreaManager : MonoBehaviour,IInjectable
     public Transform storyNpcParent;
     public Transform overworldNpcParent;
     public GameObject npcPrefab;
-    
+    public bool blockTeleports;
     [SerializeField]private List<NpcLogic> npcLogicScripts = new();
     [SerializeField]private List<GameObject> npcObjects = new();
     
     private GameLoadingHandler _gameLoadingHandler;
     private PlayerMovementHandler _playerMovementHandler;
+    private DialogueHandler _dialogueHandler;
+    
     private ServiceContainer _container;
     public void Inject(ServiceContainer container)
     {

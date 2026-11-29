@@ -153,6 +153,8 @@ public class BattleParticipant : MonoBehaviour,IInjectable
     private IEnumerator DistributeExp()
     {
         // Remove fainted Pokémon
+        expReceivers = expReceivers.Distinct().ToList();
+        
         expReceivers.RemoveAll(pokemon => pokemon.hp <= 0);
         if (expReceivers.Count < 1) yield break;
 
@@ -284,24 +286,31 @@ public class BattleParticipant : MonoBehaviour,IInjectable
         if (alivePokemon==0)
         {
             _battleHandler.EndBattle(BattleEndState.PlayerLost);
+            yield break;
+        }
+        
+        // living party members that are NOT already out in the partner slot
+        var partner = GetPartner();
+        var partnerOnField = _battleHandler.isDoubleBattle
+                             && partner.isActive
+                             && partner.Pokemon is { hp: > 0 };
+        var benchedAlive = alivePokemon - (partnerOnField ? 1 : 0);
+
+        if (benchedAlive > 0)
+        {
+            SetupSwitchOut();
+            yield return new WaitUntil(() => !handlingFaintEvent);
         }
         else
-        {//select next pokemon to switch in
-            if ( (_battleHandler.isDoubleBattle && alivePokemon > 1) || 
-            (!_battleHandler.isDoubleBattle && alivePokemon > 0) )
-            {
-                SetupSwitchOut();
-                yield return new WaitUntil(() => !handlingFaintEvent);
-            }
-            else if (_battleHandler.isDoubleBattle && alivePokemon == 1)//1 left
-            {
-                isActive = false;
-                DeactivateUI();
-                _battleHandler.CountValidParticipants();
-                EndFaintEvent();
-            }
+        {
+            // doubles only: the partner is the last one standing, so this slot just goes empty
+            isActive = false;
+            DeactivateUI();
+            _battleHandler.CountValidParticipants();
+            EndFaintEvent();
         }
         yield return null;
+    
     }
 
     public void SetupSwitchOut(PartyUsage usage = PartyUsage.SwapOut)

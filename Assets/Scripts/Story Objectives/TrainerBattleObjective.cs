@@ -6,6 +6,7 @@ public class TrainerBattleObjective : StoryObjective
 {
     public TrainerData trainer;
     public bool mustWin;
+   
     private DialogueHandler _dialogueHandler;
     private BattleHandler _battleHandler;
     
@@ -14,8 +15,10 @@ public class TrainerBattleObjective : StoryObjective
         _dialogueHandler = serviceContainer.Resolve<DialogueHandler>(); 
         _battleHandler = serviceContainer.Resolve<BattleHandler>(); 
         _dialogueHandler.DisplayObjectiveText(objectiveHeading);
+        
         _battleHandler.OnTrainerBattleResult += CheckIfWin;
     }
+
     private void CheckIfWin(bool hasWon,List<TrainerData> trainersFromBattle)
     {
         if (mustWin)

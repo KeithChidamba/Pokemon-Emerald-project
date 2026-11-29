@@ -11,7 +11,10 @@ public abstract class StoryObjective : ScriptableObject
         {
             serviceContainer.Resolve<PlayerMovementHandler>().SetPositionBoundary(playerBoundary);
         }
-        
+        if (blockTeleports)
+        {
+            serviceContainer.Resolve<AreaManager>().blockTeleports = true;
+        }
         serviceContainer.Resolve<InteractionHandler>().SetInteractionRestrictions(restrictedInteractions);
         
         OnLoad?.Invoke();
@@ -23,7 +26,10 @@ public abstract class StoryObjective : ScriptableObject
         {
             serviceContainer.Resolve<PlayerMovementHandler>().RemovePositionBoundary();
         }
-        
+        if (blockTeleports)
+        {
+            serviceContainer.Resolve<AreaManager>().blockTeleports = false;
+        }
         serviceContainer.Resolve<InteractionHandler>().ClearRestrictions();
         
         OnClear?.Invoke();
@@ -40,6 +46,8 @@ public abstract class StoryObjective : ScriptableObject
     public StoryObjectiveType objectiveType;
     public PlayerBoundary playerBoundary;
     public List<OverworldInteractionType> restrictedInteractions = new();
+    public bool blockTeleports;
+    
     protected ServiceContainer serviceContainer;
 }
 public enum StoryObjectiveType

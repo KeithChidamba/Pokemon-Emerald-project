@@ -1,15 +1,17 @@
 using System.Collections;
+using TMPro;
 using UnityEngine;
 using UnityEngine.Tilemaps;
 using Random = UnityEngine.Random;
 
 public class PlayerTileHandler : MonoBehaviour,IInjectable
 {
+    [SerializeField] private TMP_Text repelCounter;
     [SerializeField] private Transform interactionPoint;
     public Tilemap encounterTilemap;
     public Tilemap areaSwitchTilemap;
-    [SerializeField]private bool _repellingPokemon;
-    [SerializeField]private int _repelDuration;
+    [SerializeField]private bool repellingPokemon;
+    [SerializeField]private int repelDuration;
     
     public SpriteRenderer grassRenderer;
     [SerializeField] private Sprite[] grassSprites;
@@ -18,6 +20,7 @@ public class PlayerTileHandler : MonoBehaviour,IInjectable
     private EncounterHandler  _encounterHandler;
     private AreaManager  _areaHandler;
     private GameUiHandler _gameUiHandler;
+    
     public void Inject(ServiceContainer container)
     {
         _encounterHandler = container.Resolve<EncounterHandler>();
@@ -37,16 +40,29 @@ public class PlayerTileHandler : MonoBehaviour,IInjectable
 
     public void ActivateRepel(int numSteps)
     {
-        _repelDuration = numSteps;
-        _repellingPokemon = true;
+        repelDuration = numSteps;
+        repellingPokemon = true;
+        
+        repelCounter.gameObject.SetActive(true);
+        repelCounter.text = $"Repel Remaining : {repelDuration}";
     }
 
     private void UseRepel()
     {
-        if (_repellingPokemon)
+        if (repellingPokemon)
         {
-            _repelDuration--;
-            _repellingPokemon = _repelDuration > 0;
+            repelDuration--;
+           
+            if (repelDuration > 0)
+            {
+                repellingPokemon = true;
+                repelCounter.text = $"Repel Remaining : {repelDuration}";
+            }
+            else
+            {
+                repelCounter.gameObject.SetActive(false);
+                repellingPokemon = false;
+            }
         }
     }
     private void SwitchArea()
@@ -81,7 +97,7 @@ public class PlayerTileHandler : MonoBehaviour,IInjectable
         grassRenderer.transform.position = new Vector3(playerPosition.x + .5f, playerPosition.y + .35f);//accounts for sprite offset
         StartCoroutine(AnimateGrass());
         
-        if (_repellingPokemon) return;
+        if (repellingPokemon) return;
 
         var encounterTable = (NormalEncounteArea)tile.table;
         

@@ -5,10 +5,10 @@
     "playerMoney": 4250,
     "numBadges": 0,
     "playerPosition": {
-        "x": 47.0,
-        "y": -67.0,
+        "x": 38.0,
+        "y": -45.0,
         "z": 0.0
     },
-    "location": 2,
+    "location": 0,
     "equippedItemName": "Bike"
 }

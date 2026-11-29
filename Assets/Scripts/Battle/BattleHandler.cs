@@ -69,6 +69,11 @@ public class BattleHandler : MonoBehaviour, IInjectable
     public BattlesStyle currentBattleStyle;
     public List<BattleParticipant> evolutionQueue;
     private PlayerTurnUsage _previousTurnUsage;
+
+    [Header("Selection Bounce")]
+    [SerializeField] private float bounceHeight = 5f;
+    [SerializeField] private float bounceSpeed = 8f;
+    private readonly Dictionary<BattleParticipant, Coroutine> _bounceRoutines = new();
     
     public event Action OnBattleStarted;
     
@@ -232,9 +237,74 @@ public class BattleHandler : MonoBehaviour, IInjectable
     {
         OnEnemySelected = null;
         ResetEnemyColor();
+        //stop bouncing the highlighted target, the acting player's own bounce is left alone
+        var acting = GetCurrentParticipant();
+        foreach (var bouncing in _bounceRoutines.Keys.Where(p => p != acting).ToList())
+        {
+            StopBounce(bouncing);
+        }
+    }
+
+    /// <summary>
+    /// Bounces the acting player's UI while they choose a turn usage / move,
+    /// and hands over to the highlighted target once enemy selection begins
+    /// </summary>
+    private void UpdateSelectionBounce(InputState newState)
+    {
+        if (BattleOver) return;
+        switch (newState.stateName)
+        {
+            case InputStateName.PokemonBattleOptions:
+            case InputStateName.PokemonBattleMoveSelection:
+                BounceOnly(GetCurrentParticipant());
+                break;
+            case InputStateName.PokemonBattleEnemySelection:
+                //SelectEnemy starts the target's bounce, the acting player stops here
+                StopBounce(GetCurrentParticipant());
+                break;
+            case InputStateName.BattleDialoguePlaceHolder:
+            case InputStateName.PlaceHolder:
+                StopAllBounces();
+                break;
+        }
+    }
+    private void BounceOnly(BattleParticipant target)
+    {
+        foreach (var other in _bounceRoutines.Keys.Where(p => p != target).ToList())
+        {
+            StopBounce(other);
+        }
+        if (target == null || _bounceRoutines.ContainsKey(target)) return;
+        _bounceRoutines[target] = StartCoroutine(BounceUi(target));
+    }
+    private void StopBounce(BattleParticipant participant)
+    {
+        if (participant == null || !_bounceRoutines.Remove(participant, out var routine)) return;
+        StopCoroutine(routine);
+        participant.ResetUiPosition();
+    }
+    private void StopAllBounces()
+    {
+        foreach (var participant in _bounceRoutines.Keys.ToList())
+        {
+            StopBounce(participant);
+        }
+    }
+    private IEnumerator BounceUi(BattleParticipant participant)
+    {
+        var rect = participant.participantUI.GetComponent<RectTransform>();
+        var restPosition = rect.anchoredPosition;
+        var startTime = Time.unscaledTime;
+        while (true)
+        {
+            var offset = Mathf.Abs(Mathf.Sin((Time.unscaledTime - startTime) * bounceSpeed)) * bounceHeight;
+            rect.anchoredPosition = new Vector2(restPosition.x, restPosition.y + offset);
+            yield return null;
+        }
     }
     private void ExecutePlayersMove(int currentMoveIndex, BattleParticipantKey enemyKey)
     {//selecting enemy only happens in double battle
+        StopAllBounces();
         var currentPlayerParticipant = GetCurrentParticipant();
         GetParticipant(enemyKey).pokemonImage.color = Color.HSVToRGB(0,0,100);
         UseMove(currentPlayerParticipant.Pokemon.moveSet[currentMoveIndex], currentPlayerParticipant,enemyKey); 
@@ -270,6 +340,7 @@ public class BattleHandler : MonoBehaviour, IInjectable
         
         var currentEnemyIndex = validTargets[choiceIndex];
         battleParticipants[currentEnemyIndex].pokemonImage.color = Color.HSVToRGB(17,96,54);
+        BounceOnly(battleParticipants[currentEnemyIndex]);
         
         OnEnemySelected?.Invoke(currentEnemyIndex);
     }
@@ -378,6 +449,8 @@ public class BattleHandler : MonoBehaviour, IInjectable
         
         _gameLoadingHandler.playerData.playerPosition = _playerMovementHandler.GetPlayerPosition();
         _inputStateHandler.OnStateChanged += EnableBattleMessage;
+        _inputStateHandler.OnStateChanged -= UpdateSelectionBounce;
+        _inputStateHandler.OnStateChanged += UpdateSelectionBounce;
         _inputStateHandler.OnStateLoaded -= HideOptionsDuringDialogue;
         _inputStateHandler.OnStateLoaded += HideOptionsDuringDialogue;
         
@@ -751,6 +824,7 @@ public class BattleHandler : MonoBehaviour, IInjectable
         handlingFaintEvent = true;
         while (faintQueue.Count > 0)
         {
+            StopAllBounces();
             var faintedParticipant = faintQueue[0];
             faintedParticipant.BeginFaintEvent();
             
@@ -817,6 +891,8 @@ public class BattleHandler : MonoBehaviour, IInjectable
         {
             yield return _dialogueHandler.AwaitAllDialogue();
             _inputStateHandler.OnStateChanged -= EnableBattleMessage;
+            _inputStateHandler.OnStateChanged -= UpdateSelectionBounce;
+            StopAllBounces();
             _inputStateHandler.AddPlaceHolderState();
             var playerData = _gameLoadingHandler.playerData;
             var playerName = playerData.playerName;
@@ -836,7 +912,14 @@ public class BattleHandler : MonoBehaviour, IInjectable
                     _dialogueHandler.DisplayBattleInfo(playerName + " ran away");
                     break;
                 case BattleEndState.PlayerWon:
-                    yield return HandleEvolutions();
+                    foreach (var participant in evolutionQueue)
+                    {
+                        if (participant.isActive)
+                        {
+                            yield return _pokemonOperations.HandlePokemonEvolution(participant.pokemonState.pokemon);
+                        }
+                    }
+                    evolutionQueue.Clear();
                     if (isTrainerBattle)
                     {
                         if (lastDefeatedOpponent is null)
@@ -916,23 +999,12 @@ public class BattleHandler : MonoBehaviour, IInjectable
             {
                 _playerMovementHandler.AllowPlayerMovement(MovementRestrictor.Battle,0.15f);
             }
-            yield break;
-            IEnumerator HandleEvolutions()
-            {
-                foreach (var participant in evolutionQueue)
-                {
-                    if (participant.isActive)
-                    {
-                        yield return _pokemonOperations.HandlePokemonEvolution(participant.pokemonState.pokemon);
-                    }
-                }
-                evolutionQueue.Clear();
-            }
         }
     }
 
     private IEnumerator ResetUiAfterBattle()
     {
+        StopAllBounces();
         BattleInProgress = false;
         OnBattleEnd?.Invoke();
         _dialogueHandler.EndDialogue();
@@ -991,18 +1063,27 @@ public class BattleHandler : MonoBehaviour, IInjectable
         overWorld.SetActive(true);
         
         if (!isBattleCompetition)
-        {//Post-battle state is handled normally
+        {
+            //Post-battle state is handled normally
             if (battleEndState == BattleEndState.PlayerLost)
             {
                 _playerParty.HealPartyPokemon();
-                _areaHandler.TeleportToArea(AreaName.PokeCenter);
+                if (_areaHandler.blockTeleports)
+                {
+                    _dialogueHandler.DisplayDetails("You have been revived to continue the objective");
+                    _areaHandler.SwitchToArea(_gameLoadingHandler.playerData.location);
+                }
+                else
+                {
+                    _areaHandler.TeleportToArea(AreaName.PokeCenter);
+                }
             }
             else
             {
                 _areaHandler.SwitchToArea(_gameLoadingHandler.playerData.location);
             }
         }
-
+        
         isBattleCompetition = false;
         BattleOver = false;
         battleEndState = BattleEndState.None;
@@ -1050,6 +1131,5 @@ public class BattleHandler : MonoBehaviour, IInjectable
             yield return _dialogueHandler.AwaitAllDialogue();
             _turnBasedCombatHandler.NextTurn();
         }
-        
     }
 }

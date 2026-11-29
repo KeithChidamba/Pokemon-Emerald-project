@@ -2,7 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
-public class ReviveBattleTest: EndToEndTest,IItemTestable,IBattleTestable
+public class ReviveBattlePartnerTest: EndToEndTest,IItemTestable,IBattleTestable
 {
     private PokemonPartyHandler _pokemonPartyHandler;
     
@@ -36,7 +36,7 @@ public class ReviveBattleTest: EndToEndTest,IItemTestable,IBattleTestable
     public override void Inject(ServiceContainer container)
     {
         serviceContainer = container;
-        testName = "Revive Battle Test";
+        testName = "Revive Battle Partner Test";
         _pokemonPartyHandler = container.Resolve<PokemonPartyHandler>();
     }
 }

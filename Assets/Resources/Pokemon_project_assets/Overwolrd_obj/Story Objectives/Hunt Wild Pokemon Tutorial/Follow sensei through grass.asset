@@ -25,6 +25,8 @@ MonoBehaviour:
       limit: 8
     - direction: 4
       limit: 42
+  restrictedInteractions: 
+  blockTeleports: 1
   npcName: Sensei
   npcData:
     npcPosition: {x: 35, y: -43, z: 0}

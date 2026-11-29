@@ -140,12 +140,8 @@ public class BattleZoneHandler : MonoBehaviour,IInjectable
    
    private void AlterExpGain(bool preventGain)
    {
-       if (!_processingTournament)
-       {
-           return;
-       }
-       var participants = _battleHandler.GetParticipants;
-       foreach (var participant in participants)
+       if (preventGain && !_processingTournament) return;
+       foreach (var participant in _battleHandler.GetParticipants)
        {
            participant.pokemonState.preventExpGain = preventGain;
        }
@@ -191,7 +187,10 @@ public class BattleZoneHandler : MonoBehaviour,IInjectable
 
        playerSavedPokemon.AddRange(_partyHandler.Party);
        _partyHandler.ClearPartyMembers();
-       SavePlayerBag();
+    
+       playerSavedItems.AddRange(_bag.allItems);
+       _bag.allItems.Clear();
+       
        currentRound = 1;
 
        var numBracketsPerColumn = ContestantCount / 4;
@@ -628,8 +627,19 @@ public class BattleZoneHandler : MonoBehaviour,IInjectable
         _gameUi.AllowMenuAccessibility(MenuRestrictionEvent.OverworldAction);
         _battleHandler.OnTrainerBattleResult -= DetermineNextBracket;
         
-        RestorePlayerParty();
-        RestorePlayerBag();
+        //Restore Player Party
+        _partyHandler.ClearPartyMembers();
+        foreach (var pokemon in playerSavedPokemon)
+        {
+            _partyHandler.AddMemberFromSystemProcess(pokemon);
+        }
+        playerSavedPokemon.Clear();
+        
+        //Restore Player Bag
+        _bag.allItems.Clear();
+        _bag.allItems.AddRange(playerSavedItems);
+        playerSavedItems.Clear();
+        
         ResetTournamentState();
 
         if (playerWonTournament)
@@ -647,6 +657,35 @@ public class BattleZoneHandler : MonoBehaviour,IInjectable
         _playerMovement.AllowPlayerMovement(MovementRestrictor.OverworldAction);
         _processingTournament = false;
     }
+    private void ResetTournamentState()
+    {
+        if (tournamentIntro != null)
+        {
+            StopCoroutine(tournamentIntro);
+            tournamentIntro = null;
+        }
+        partyScreenUi.SetActive(false);
+        vsScreenUi.SetActive(false);
+
+        DestroyAllNpcInstances();
+
+        leftBracket.Clear();
+        rightBracket.Clear();
+        leftContestants.Clear();
+        rightContestants.Clear();
+        playerContestant = null;
+        playerOpponentsByRound.Clear();
+        guaranteedWinners.Clear();
+        DestroyOpponentParties();
+        currentRound = 0;
+
+        foreach (var contestant in contestantRegistry.contestants)
+        {
+            contestant.bracketIndex = 0;
+            contestant.logic = null;
+        }
+    }
+    
     
     #region Rewards
     private static readonly ItemName[] TournamentTms =
@@ -820,56 +859,6 @@ public class BattleZoneHandler : MonoBehaviour,IInjectable
         }
     }
     #endregion
-
-    private void SavePlayerBag()
-    {
-        playerSavedItems.AddRange(_bag.allItems);
-        _bag.allItems.Clear();
-    }
-    private void RestorePlayerBag()
-    {
-        _bag.allItems.Clear();
-        _bag.allItems.AddRange(playerSavedItems);
-        playerSavedItems.Clear();
-    }
-    private void RestorePlayerParty()
-    {
-        _partyHandler.ClearPartyMembers();
-        foreach (var pokemon in playerSavedPokemon)
-        {
-            _partyHandler.AddMemberFromSystemProcess(pokemon);
-        }
-        playerSavedPokemon.Clear();
-    }
-    private void ResetTournamentState()
-    {
-        if (tournamentIntro != null)
-        {
-            StopCoroutine(tournamentIntro);
-            tournamentIntro = null;
-        }
-        partyScreenUi.SetActive(false);
-        vsScreenUi.SetActive(false);
-
-        DestroyAllNpcInstances();
-
-        leftBracket.Clear();
-        rightBracket.Clear();
-        leftContestants.Clear();
-        rightContestants.Clear();
-        playerContestant = null;
-        playerOpponentsByRound.Clear();
-        guaranteedWinners.Clear();
-        DestroyOpponentParties();
-        currentRound = 0;
-
-        foreach (var contestant in contestantRegistry.contestants)
-        {
-            contestant.bracketIndex = 0;
-            contestant.logic = null;
-        }
-    }
-   
    private void BeginNewRound(TournamentBracket bracket)
    {
        var npcContestant = bracket.secondContestant;
