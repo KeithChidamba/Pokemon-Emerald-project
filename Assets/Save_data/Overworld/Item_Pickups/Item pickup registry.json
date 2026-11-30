@@ -2,21 +2,21 @@
     "overworldPickups": [
         {
             "pickup": {
-                "instanceID": 25766
+                "instanceID": 25768
             },
             "pickupId": "Ether Pickup",
             "hasBeenPicked": false
         },
         {
             "pickup": {
-                "instanceID": 27886
+                "instanceID": 27894
             },
             "pickupId": "Max Ether Pickup",
             "hasBeenPicked": false
         },
         {
             "pickup": {
-                "instanceID": 26786
+                "instanceID": 26792
             },
             "pickupId": "Rare Candy Pickup",
             "hasBeenPicked": false

@@ -110,7 +110,7 @@ public class MoveSequenceHandler:MonoBehaviour,IInjectable
                     new (TrapEnemy, move.canTrap),
                     new (InfatuateEnemy, move.canInfatuate)
                 };
-                _battleHandler.OnFaintSequenceComplete += CancelMoveSequence;
+                victim.OnPokemonFaint += CancelMoveSequence;
                 foreach (var battleEvent in battleSequenceEvents)
                 {
                     if (_cancelMove)
@@ -124,7 +124,7 @@ public class MoveSequenceHandler:MonoBehaviour,IInjectable
                     yield return AwaitDamageDisplay();
                     yield return _dialogueHandler.AwaitAllDialogue();
                 } 
-                _battleHandler.OnFaintSequenceComplete -= CancelMoveSequence;
+                victim.OnPokemonFaint -= CancelMoveSequence;
             }
         }
         
@@ -132,13 +132,11 @@ public class MoveSequenceHandler:MonoBehaviour,IInjectable
         yield return AwaitDamageDisplay();
         yield return AwaitHealthGainDisplay();
         ResetMoveUsage();
-        void CancelMoveSequence(BattleParticipant faintedParticipant)
+        yield break;
+        void CancelMoveSequence()
         {
-            if(faintedParticipant == victim)
-            {
-                //victim faints after damage, so the rest of move effect is ignored
-                _cancelMove = true;
-            }
+            //victim faints after damage, so the rest of move effect is ignored
+            _cancelMove = true;
         }
     }
     private void ResetMoveUsage()
@@ -510,7 +508,7 @@ public class MoveSequenceHandler:MonoBehaviour,IInjectable
             while (displayHp > healthAfterChange)
             {
                 float newHp = Mathf.MoveTowards(displayHp, healthAfterChange,
-                    (20f/state.healthPhase) * Time.unscaledDeltaTime);
+                    (53f/state.healthPhase) * Time.unscaledDeltaTime);
                 displayHp = newHp;
                 affectedPokemon.hp =  Mathf.Floor(displayHp);
                 yield return null;

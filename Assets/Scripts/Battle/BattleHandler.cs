@@ -1005,7 +1005,7 @@ public class BattleHandler : MonoBehaviour, IInjectable
     private IEnumerator ResetUiAfterBattle()
     {
         StopAllBounces();
-        BattleInProgress = false;
+        
         OnBattleEnd?.Invoke();
         _dialogueHandler.EndDialogue();
         _inputStateHandler.ResetSpecificUi(InputStateName.PlaceHolder);
@@ -1034,6 +1034,7 @@ public class BattleHandler : MonoBehaviour, IInjectable
         foreach (var participant in currentParticipants)
         {
             participant.ResetImagePosition();
+            participant.expReceivers.Clear();
             participant.pokemonImage.color = Color.white;
 
             if (participant.activeForBattle)
@@ -1084,7 +1085,7 @@ public class BattleHandler : MonoBehaviour, IInjectable
             }
         }
         
-        isBattleCompetition = false;
+        BattleInProgress = false;
         BattleOver = false;
         battleEndState = BattleEndState.None;
         yield return new WaitForSeconds(1f);

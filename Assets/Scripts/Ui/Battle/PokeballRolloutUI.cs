@@ -9,7 +9,7 @@ public class PokeballRolloutUI : MonoBehaviour,IInjectable
     public List<RectTransform> pokeballs;
     public RectTransform startPos;
     public float pokeballDistanceApart;
-    public float pokeballMoveSpeed;
+    private const float PokeballMoveSpeed = 130f;
     private bool _finishedDisplaying;
     private RectTransform _rectTransform;
     public bool isPlayerPokeballs;
@@ -48,7 +48,7 @@ public class PokeballRolloutUI : MonoBehaviour,IInjectable
         }
         var distance = isPlayerPokeballs ? -BattleVisuals.OutOfViewDistance : BattleVisuals.OutOfViewDistance;
         var target = new Vector2(_rectTransform.anchoredPosition.x + distance, _rectTransform.anchoredPosition.y);
-        yield return BattleVisuals.SlideRect(_rectTransform, _rectTransform.anchoredPosition, target , 600f);
+        yield return BattleVisuals.SlideRect(_rectTransform, _rectTransform.anchoredPosition, target , 610f);
     }
     public IEnumerator LoadPokeballs()//initial load when battle starts
     {
@@ -67,7 +67,7 @@ public class PokeballRolloutUI : MonoBehaviour,IInjectable
             var pokeballPos = new Vector2(startPos.anchoredPosition.x + (i * pokeballDistanceApart),
                 startPos.anchoredPosition.y);
             yield return BattleVisuals.SlideRect(pokeballs[i], pokeballs[i].anchoredPosition, pokeballPos,
-                pokeballMoveSpeed);
+                PokeballMoveSpeed);
         }
 
         _finishedDisplaying = true;

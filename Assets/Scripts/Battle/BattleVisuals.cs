@@ -292,7 +292,7 @@ public class BattleVisuals : MonoBehaviour,IInjectable
         yield return new WaitForSeconds(1.6f);
         pokeballImage.SetActive(false);
     }
-    public IEnumerator SendOutEnemyPokemon(BattleParticipant participant)
+    public void SendOutEnemyPokemon(BattleParticipant participant)
     {
         int positionIndex;
         int verticalPokeballPos = 300;
@@ -307,14 +307,18 @@ public class BattleVisuals : MonoBehaviour,IInjectable
         swapOutAnimator.gameObject.SetActive(true);
         swapOutAnimator.GetComponent<RectTransform>().anchoredPosition = new Vector2(_enemyPokeballXPositions[positionIndex],verticalPokeballPos);
         swapOutAnimator.Play("pokemon swap");
-        yield return new WaitForSeconds(0.75f);
-        participant.pokemonImage.rectTransform.sizeDelta = _defaultParticipantImageSize;
-        swapOutAnimator.gameObject.SetActive(false);
+        StartCoroutine(DisplayAfterDelay());
+        return;
+        IEnumerator DisplayAfterDelay()
+        {
+            yield return new WaitForSeconds(0.6f);
+            participant.pokemonImage.rectTransform.sizeDelta = _defaultParticipantImageSize;
+            swapOutAnimator.gameObject.SetActive(false);
+        }
     }
 
-    public IEnumerator RevealPokemonAfterWithdraw(BattleParticipant participant,bool intentionalSwitch=true)
+    public void RevealPokemonAfterWithdraw(BattleParticipant participant,bool intentionalSwitch=true)
     {
-        participant.participantUI.SetActive(true);
         if (!participant.isPlayer)
         {
             participant.pokemonImage.color = Color.white;
@@ -327,7 +331,8 @@ public class BattleVisuals : MonoBehaviour,IInjectable
         }
         participantUIRect.anchoredPosition = new Vector2(participantUIRect.anchoredPosition.x+direction,
             participantUIRect.anchoredPosition.y);
-        yield return null;
+        
+        participant.participantUI.SetActive(true);
     }
     public IEnumerator RevealPokemonAfterRevive(BattleParticipant participant)
     {

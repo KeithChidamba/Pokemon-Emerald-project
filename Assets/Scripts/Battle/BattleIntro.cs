@@ -328,9 +328,6 @@ public class BattleIntro : MonoBehaviour,IInjectable
 /// <summary>
 /// Only the player can use revive items, keep in mind when using this
 /// </summary>
-/// <param name="swapParticipant"></param>
-/// <param name="newPokemon"></param>
-/// <returns></returns>
     public IEnumerator DisplayPokemonRevival(BattleParticipant swapParticipant, Pokemon newPokemon)
     {
         yield return _battleHandler.SetupParticipantAfterSwitch(swapParticipant,newPokemon,false);
@@ -355,12 +352,11 @@ public class BattleIntro : MonoBehaviour,IInjectable
         }
         else
         {
-            yield return _battleVisualsHandler.SendOutEnemyPokemon(swapParticipant);
+            _battleVisualsHandler.SendOutEnemyPokemon(swapParticipant);
         }
         
         SoundManager.Play(JingleId.SendOutPokemon);
-
-        yield return _battleVisualsHandler.RevealPokemonAfterWithdraw(swapParticipant,normalIntentionalSwitch);
+        _battleVisualsHandler.RevealPokemonAfterWithdraw(swapParticipant,normalIntentionalSwitch);
         
         if (!swapParticipant.isPlayer)
         {

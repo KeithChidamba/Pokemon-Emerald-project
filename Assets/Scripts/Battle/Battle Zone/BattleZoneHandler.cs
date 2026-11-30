@@ -19,7 +19,6 @@ public enum BattleCompetitionDifficulty
 }
 public class BattleZoneHandler : MonoBehaviour,IInjectable
 {
-    private bool _processingTournament;
     public TMP_Text playerName;
     public List<TMP_Text> playerPartyNames = new();
     public List<Image> playerPartyImages = new ();
@@ -134,22 +133,10 @@ public class BattleZoneHandler : MonoBehaviour,IInjectable
    public void OnInject()
    {
       gameObject.SetActive(true);
-      _battleHandler.OnBattleStarted += () => AlterExpGain(true);
-      _battleHandler.OnBattleEnd += () => AlterExpGain(false);
    }
    
-   private void AlterExpGain(bool preventGain)
-   {
-       if (preventGain && !_processingTournament) return;
-       foreach (var participant in _battleHandler.GetParticipants)
-       {
-           participant.pokemonState.preventExpGain = preventGain;
-       }
-   }
-
    public void SetDifficultyAndStart(BattleCompetitionDifficulty difficulty)
    {
-       _processingTournament = true;
        _dialogueHandler.EndDialogue();
        currentDifficulty = difficulty;
        npcTrainer.trainerAiFlags.Clear();
@@ -179,6 +166,8 @@ public class BattleZoneHandler : MonoBehaviour,IInjectable
        yield return _saveDataHandler.SaveAllData();
 
        _battleHandler.OnTrainerBattleResult += DetermineNextBracket;
+       _battleHandler.isBattleCompetition = true;
+       
        
        leftBracket.Clear();
        rightBracket.Clear();
@@ -513,7 +502,7 @@ public class BattleZoneHandler : MonoBehaviour,IInjectable
    }
    private IEnumerator ProcessRoundTransition(bool battleWon)
    {
-       yield return AwaitBattleTeardown();
+       yield return _battleHandler.AwaitBattleCompletion();
         
        SoundManager.StopMusic();
        
@@ -551,12 +540,6 @@ public class BattleZoneHandler : MonoBehaviour,IInjectable
        yield return new WaitForSeconds(0.5f);
        
        BeginNewRound(leftBracket.First());
-   }
-
-   private IEnumerator AwaitBattleTeardown()
-   {
-       yield return new WaitUntil(() => !_battleHandler.isBattleCompetition);
-       yield return null;
    }
    
     private void SetupNewBrackets()
@@ -655,10 +638,10 @@ public class BattleZoneHandler : MonoBehaviour,IInjectable
         //spawn player outside battlezone, release movement restriction
         _areaManager.TeleportToArea(AreaName.BattleZone);
         _playerMovement.AllowPlayerMovement(MovementRestrictor.OverworldAction);
-        _processingTournament = false;
     }
     private void ResetTournamentState()
     {
+        _battleHandler.isBattleCompetition = false;
         if (tournamentIntro != null)
         {
             StopCoroutine(tournamentIntro);
@@ -877,8 +860,7 @@ public class BattleZoneHandler : MonoBehaviour,IInjectable
                npcTrainer.PokemonParty.Clear();
                npcTrainer.trainerName = npcContestant.trainerName;
                npcTrainer.battleIntroSprite = npcContestant.battleIntroSprite;
-               npcTrainer.PokemonParty.AddRange(opponentParties[npcContestant]);
-               _battleHandler.isBattleCompetition = true;
+               npcTrainer.PokemonParty.AddRange(opponentParties[npcContestant]); 
                _dialogueHandler.StartInteraction(battleInteraction);
            } else
            {
