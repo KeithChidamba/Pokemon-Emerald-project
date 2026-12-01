@@ -221,37 +221,42 @@ public class EnemyAiHandler
     {
         _currentBehaviorAction = action;
     }
+   
     public void MakeBattleDecision()
     {
-        if (_behaviorMode==BattleAiBehaviorMode.Controlled)
+        if (_behaviorMode == BattleAiBehaviorMode.Controlled)
         {
             _currentBehaviorAction?.Invoke();
             return;
         }
-        var numParticipating = _battleHandler.isDoubleBattle? 2:1;
-        
-        if (GetLivingPokemonCount() > numParticipating)//can a switch be made?
+        var numParticipating = _battleHandler.isDoubleBattle ? 2 : 1;
+
+        if (GetLivingPokemonCount() > numParticipating) //can a switch be made?
         {
-            if(trainerData.trainerAiFlags.Contains(AiFlags.CheckSwitching))
+            if (trainerData.trainerAiFlags.Contains(AiFlags.CheckSwitching))
             {
                 if (_battleHandler.isDoubleBattle)
                 {
+                    var switched = false;
                     foreach (var enemy in participant.currentEnemies)
                     {
                         if (!enemy.isActive) continue;
                         var switchIndex = AiCheckValidSwitch(enemy);
-                        if(switchIndex > -1)
+                        if (switchIndex > -1)
                         {
                             SwitchPokemon(switchIndex);
+                            switched = true;
                             break;
                         }
                     }
-                    UseSelectedMove();
+                    //a switch already saved this participant's turn, a second one would
+                    //be dropped as a duplicate after still costing PP
+                    if (!switched) UseSelectedMove();
                 }
                 else
                 {
                     var switchIndex = AiCheckValidSwitch(participant.currentEnemies[0]);
-                    if(switchIndex > -1)
+                    if (switchIndex > -1)
                     {
                         SwitchPokemon(switchIndex);
                     }
@@ -264,32 +269,36 @@ public class EnemyAiHandler
             else UseSelectedMove();
         }
         else UseSelectedMove();
-
     }
+    
+    private bool IsMoveUsable(Move move)
+    {
+        if (move.powerpoints > 0) return true;
+        
+        return participant.Pokemon.hasItem
+               && participant.Pokemon.heldItem.itemName == NameDB.GetItem(ItemName.LeppaBerry);
+    }
+
     private void UseSelectedMove()
     {
-        bool emptyMoves = participant.Pokemon.moveSet.Count(m=>m.powerpoints > 0) == 0;
-        if (emptyMoves)
+        var usableMoves = participant.Pokemon.moveSet.Where(IsMoveUsable).ToList();
+        if (usableMoves.Count == 0)
         {
             _turnBasedCombatHandler.SaveStruggleTurn(participant);
             return;
         }
 
-        AiMoveScoreData selectedMoveData;
-        if (participant.currentMoveLock.moveLocked)
-        {
-            var listOfLockedMove = new  List<Move>
-            {
-                participant.currentMoveLock.moveToLock
-            };
-            selectedMoveData = GetBestMoveDecision(listOfLockedMove);
-        }
-        else
-        {
-            selectedMoveData = GetBestMoveDecision(participant.Pokemon.moveSet);
-        }
-        var selectedMove = participant.Pokemon.moveSet[selectedMoveData.moveIndex];
-        _battleHandler.UseMove(selectedMove,participant,selectedMoveData.enemyKey);
+        //a locked move is only honoured while it can actually be used
+        var candidates = participant.currentMoveLock.moveLocked
+                         && IsMoveUsable(participant.currentMoveLock.moveToLock)
+            ? new List<Move> { participant.currentMoveLock.moveToLock }
+            : usableMoves;
+
+        //moveIndex is relative to `candidates`, not the full moveset
+        var selectedMoveData = GetBestMoveDecision(candidates);
+        var selectedMove = candidates[selectedMoveData.moveIndex];
+
+        _battleHandler.UseMove(selectedMove, participant, selectedMoveData.enemyKey);
     }
 
     private bool AiOnlySwitching()
@@ -297,9 +306,10 @@ public class EnemyAiHandler
         return trainerData.trainerAiFlags.Count == 1
                && trainerData.trainerAiFlags[0] == AiFlags.CheckSwitching;
     }
+  
     private AiMoveScoreData GetBestMoveDecision(List<Move> currentMoveSet)
     {
-        if(AiOnlySwitching())
+        if (AiOnlySwitching())
         {
             BattleParticipantKey enemyKey = BattleParticipantKey.Player;
             if (_battleHandler.isDoubleBattle)
@@ -310,23 +320,23 @@ public class EnemyAiHandler
                     .ToList();
                 enemyKey = validEnemyKeys[Utility.RandomRange(0, validEnemyKeys.Count)];
             }
-            var moveIndex = Utility.RandomRange(0, participant.Pokemon.moveSet.Count);
-            var randomMoveData = new AiMoveScoreData(moveIndex,0);
+            var moveIndex = Utility.RandomRange(0, currentMoveSet.Count);
+            var randomMoveData = new AiMoveScoreData(moveIndex, 0);
             randomMoveData.enemyKey = enemyKey;
             return randomMoveData;
         }
-        
-        if(_battleHandler.isDoubleBattle)
+
+        if (_battleHandler.isDoubleBattle)
         {
             List<AiMoveScoreData> bestMovesForEnemies = new();
             foreach (var enemy in participant.currentEnemies)
             {
                 if (!enemy.isActive) continue;
-                var newMoveScore = GetBestMove(enemy,currentMoveSet);
+                var newMoveScore = GetBestMove(enemy, currentMoveSet);
                 newMoveScore.enemyKey = enemy.participantKey;
                 bestMovesForEnemies.Add(newMoveScore);
             }
-            var orderList = bestMovesForEnemies.OrderByDescending(move=>move.moveScore).ToList();
+            var orderList = bestMovesForEnemies.OrderByDescending(move => move.moveScore).ToList();
             //select the attack that hits a particular enemy the hardest out of all of them
             var bestAttackingDecision = orderList[0];
             return bestAttackingDecision;
@@ -334,9 +344,10 @@ public class EnemyAiHandler
         //single battle
         var singleBattleMoveScore = GetBestMove(
             _battleHandler.GetParticipant(BattleParticipantKey.Player)
-            ,currentMoveSet);
+            , currentMoveSet);
         return singleBattleMoveScore;
     }
+    
     private AiMoveScoreData GetBestMove(BattleParticipant enemy,List<Move> currentMoveSet)
     {
         List<AiMoveScoreData> moveScores = new();

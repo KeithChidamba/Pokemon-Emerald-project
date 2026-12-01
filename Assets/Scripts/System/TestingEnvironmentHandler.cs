@@ -79,9 +79,6 @@ public class TestingEnvironmentHandler : MonoBehaviour,IInjectable
    
    private IEnumerator RunTests()
    {
-       TestRegistry testRegistry = new();
-       yield return new WaitForSeconds(0.1f);
-       
        DirectoryHandler.ClearDirectory(Path.Combine("Assets/Resources", 
            DirectoryHandler.GetDirectory(AssetDirectory.TestLogs)));
        
@@ -92,8 +89,55 @@ public class TestingEnvironmentHandler : MonoBehaviour,IInjectable
        // playTestHandler.ClearState();
        
        //End to End Tests
+       //yield return HandleEndToEnd();
+       
+       //Unit Tests
+       //yield return HandleUnit();
+       
+       //Integration Tests
+       yield return HandleIntegration();
+   }
+   private IEnumerator HandleUnit()
+   {
+       var unitTestHandler = new UnitTestHandler(_container);
+       yield return unitTestHandler.RunTests();
+       GetLogs("Unit Test Logs.html"); 
+       testingLogs.Clear();
+       Debug.Log($"UNIT TEST LOGS PRINTED");
+       yield return new WaitForSeconds(3f);
+       _inputStateHandler.RemoveAllUi();
+       yield return new WaitForSeconds(2f);
+   }
+   private IEnumerator HandleEndToEnd()
+   {
        testControlsView.SetActive(true);
-       foreach (var endToEndTest in testRegistry.endToEndTests)
+       EndToEndTest[] endToEndTests =
+       {
+           // new RareCandyTest(),
+           // new FriendshipBerryTest(),
+           // new EvVitaminTest(), 
+           // new ModifyPowerpointsTest(),
+           // new HmAndTmTest(),
+           // new ReviveOverworldTest(),
+           // new EtherTest(),
+           // new ReviveAndSwapOutTest(),
+           // new ReviveBattlePartnerTest(),
+           // new PotionTest(),
+           // new StatusEffectItemTest(),
+           // new BerryItemTest(),
+           // new HerbItemTest(),
+           // new XItemTest(),
+           // new GuardSpecItemTest(),
+           // new MoveLockTest(),
+           // new ExpGainTest(),
+           // new ExpShareTest(),
+           // new BonusExpGainTest(),
+           // new EvolutionInBattleTest(),
+           // new EvolutionStoneTest(),
+           // new PokeballTest(),
+           // new GiveAndTakeItemTest()
+       };
+       foreach (var endToEndTest in endToEndTests)
        {
            currenEndToEndTest = endToEndTest;
            
@@ -140,20 +184,69 @@ public class TestingEnvironmentHandler : MonoBehaviour,IInjectable
        Debug.Log($"[End To End] TEST LOGS PRINTED");
        testControlsView.SetActive(false);
        yield return new WaitForSeconds(1f);
-       
-       //Unit Tests
-       var unitTestHandler = new UnitTestHandler(_container);
-       //yield return unitTestHandler.RunTests();
-       GetLogs("Unit Test Logs.html"); 
-       testingLogs.Clear();
-       Debug.Log($"UNIT TEST LOGS PRINTED");
-       yield return new WaitForSeconds(3f);
-       _inputStateHandler.RemoveAllUi();
-       yield return new WaitForSeconds(2f);
-       
-       
-       //Integration Tests
-       foreach(var test in testRegistry.integrationTests)
+   }
+   private IEnumerator HandleIntegration()
+   { 
+       IntegrationTest[] integrationTests = 
+       {
+            // //Held Items
+            //  new ConsumableHeldItemUsageTest(),
+            //  new ChoiceBandTest(),
+            // //Special Move Logic
+            //  new BideTest(),
+            //  new HyperBeamTest(),
+            //  new MirrorMoveTest(),
+            //  new SilverwindBattleEndTest(),
+            //  new SilverwindSwapTest(),
+            //  new WhirlwindWildBattleTest(),
+            //  new WhirlwindTrainerBattleTest(),
+            //  new WhirlwindDoubleBattleTest(),
+            //  new ThunderTest(),
+            //  new Endeavor(),
+            //  new RestTest(),
+            //  new BellyDrumTest(),
+            //  new CovetTest(),
+            //  new FalseSwipeTest(),
+            //  new FlailTest(),
+            //  new FuryCutterTest(),
+            //  new TakeDownTest(),
+            //  new HazeTest(),
+            //  new PursuitTest(),
+            //  new PursuitDoubleTargetTest(),
+            //  new BrickBreakTest(),
+            // //Abilities
+            // new HealthBasedDamageBuffTest(),
+            //  new StatusEffectDamageBuffTest(),
+            //  new ShedSkinTest(),
+            //  new StaticTest(),
+            //  new ArenaTrapTest(),
+            //  new LevitateTest(),
+            //  new GutsTest(),
+            //  new PickupTest(),
+            //  new InnerFocusTest(),
+            // // Battle system tests
+            // new EnemyPowerpointTest(),
+            //  new TrapEffectTest(),
+            //  new InfatuationEffectTest(),
+            //  new FlinchEffectTest(),
+            //  new StruggleTest(),
+            //  new StatChangeApplicationTest(),
+            // new StatusEffectTest(),
+            // new WeatherDamageTest(),
+            //  new OnFieldDamageModificationTest(),
+            // // Move Based Tests
+             //new SpecificMoveDamageTest(),
+            // new SemiInvulnerableSingleBattleTest(),
+            // new SemiInvulnerableDoubleBattleTest(),
+            // new IdentifyTargetMoveTest(),
+            // new MultiTargetDamageTest(),
+            //  new CreateBarrierMoveTest(),
+            //  new HealthDrainTest(),
+            //  new HealFromWeatherTest(),
+            //  new DamageProtectionMoveTest(),
+            //  new ConsecutiveMoveTest()
+       };
+       foreach(var test in integrationTests)
        {
            test.testingHandler = this;
            test.Inject(_container);

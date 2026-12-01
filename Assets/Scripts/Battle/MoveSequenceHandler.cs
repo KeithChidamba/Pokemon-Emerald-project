@@ -110,7 +110,7 @@ public class MoveSequenceHandler:MonoBehaviour,IInjectable
                     new (TrapEnemy, move.canTrap),
                     new (InfatuateEnemy, move.canInfatuate)
                 };
-                victim.OnPokemonFaint += CancelMoveSequence;
+                _battleHandler.OnFaintSequenceComplete += CancelMoveSequence;
                 foreach (var battleEvent in battleSequenceEvents)
                 {
                     if (_cancelMove)
@@ -124,7 +124,7 @@ public class MoveSequenceHandler:MonoBehaviour,IInjectable
                     yield return AwaitDamageDisplay();
                     yield return _dialogueHandler.AwaitAllDialogue();
                 } 
-                victim.OnPokemonFaint -= CancelMoveSequence;
+                _battleHandler.OnFaintSequenceComplete -= CancelMoveSequence;
             }
         }
         
@@ -133,10 +133,13 @@ public class MoveSequenceHandler:MonoBehaviour,IInjectable
         yield return AwaitHealthGainDisplay();
         ResetMoveUsage();
         yield break;
-        void CancelMoveSequence()
+        void CancelMoveSequence(BattleParticipant participant)
         {
             //victim faints after damage, so the rest of move effect is ignored
-            _cancelMove = true;
+            if(participant.participantKey == victim.participantKey)
+            {
+                _cancelMove = true;
+            }
         }
     }
     private void ResetMoveUsage()
@@ -682,6 +685,7 @@ public class MoveSequenceHandler:MonoBehaviour,IInjectable
     }
     public void HandleStatusApplication(BattleParticipant victim,Move move, bool displayMessage)
     {
+        if (victim.Pokemon.hp == 0) return;
         foreach (var type in victim.Pokemon.types)
         {
             if (CheckInvalidStatusEffect(move.statusEffect, type.typeEnum, move))
@@ -758,7 +762,7 @@ public class MoveSequenceHandler:MonoBehaviour,IInjectable
         var trapData = new TrapDataInfo { trapType = type ,trapDuration = numTurns};
         victim.statusHandler.SetupTrapDuration(trapData,false);
     }
-    void ConfuseEnemy(Move move,BattleParticipant attacker, BattleParticipant victim)
+    private void ConfuseEnemy(Move move,BattleParticipant attacker, BattleParticipant victim)
     {
         if (victim.isConfused)
         {
@@ -777,7 +781,7 @@ public class MoveSequenceHandler:MonoBehaviour,IInjectable
         _processingOrder = false;
     }
 
-    void ApplyConfusion(BattleParticipant victimOfConfusion,Move move)
+    private void ApplyConfusion(BattleParticipant victimOfConfusion,Move move)
     {
         if (Utility.RandomRange100() <= move.statusChance)
         {
@@ -787,7 +791,7 @@ public class MoveSequenceHandler:MonoBehaviour,IInjectable
             victimOfConfusion.statusHandler.GetConfusion(randomNumTurns);
         }
     }
-    void FlinchEnemy(Move move,BattleParticipant attacker, BattleParticipant victim)
+    private void FlinchEnemy(Move move,BattleParticipant attacker, BattleParticipant victim)
     {
         if (!victim.canBeDamaged || !victim.canBeFlinched)
         {
@@ -802,7 +806,7 @@ public class MoveSequenceHandler:MonoBehaviour,IInjectable
         _processingOrder = false;
     }
 
-    void InfatuateEnemy(Move move,BattleParticipant attacker, BattleParticipant victim)
+    private void InfatuateEnemy(Move move,BattleParticipant attacker, BattleParticipant victim)
     {
         if (victim.isInfatuated)
         {

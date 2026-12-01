@@ -20,6 +20,7 @@ public class PlayerTileHandler : MonoBehaviour,IInjectable
     private EncounterHandler  _encounterHandler;
     private AreaManager  _areaHandler;
     private GameUiHandler _gameUiHandler;
+    private DialogueHandler _dialogueHandler;
     
     public void Inject(ServiceContainer container)
     {
@@ -27,6 +28,7 @@ public class PlayerTileHandler : MonoBehaviour,IInjectable
         _playerMovementHandler = container.Resolve<PlayerMovementHandler>();
         _areaHandler = container.Resolve<AreaManager>();
         _gameUiHandler = container.Resolve<GameUiHandler>();
+        _dialogueHandler = container.Resolve<DialogueHandler>();
         
         gameObject.SetActive(true);
     }
@@ -60,6 +62,7 @@ public class PlayerTileHandler : MonoBehaviour,IInjectable
             }
             else
             {
+                _dialogueHandler.DisplayDetails("Repel Depleted!");
                 repelCounter.gameObject.SetActive(false);
                 repellingPokemon = false;
             }

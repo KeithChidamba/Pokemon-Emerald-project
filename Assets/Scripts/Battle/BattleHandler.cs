@@ -755,21 +755,24 @@ public class BattleHandler : MonoBehaviour, IInjectable
         if (move.powerpoints == 0)
         {
             var leppaBerry = NameDB.GetItem(ItemName.LeppaBerry);
-            if (user.Pokemon.hasItem)
+            if (user.Pokemon.hasItem && user.Pokemon.heldItem.itemName == leppaBerry)
             {
-                if (user.Pokemon.heldItem.itemName == leppaBerry)
-                {
-                    move.powerpoints = 10;
-                }else return;
+                move.powerpoints = 10;
             }
-            else return;
+            else
+            {
+                //no turn gets saved
+                Debug.LogWarning($"{user.Pokemon.pokemonDisplayName} tried to use {move.moveName} with 0 PP");
+                return;
+            }
         }
+        
         move.powerpoints--;
 
-        Turn currentTurn = new Turn(TurnUsage.Attack,move, user.participantKey
-            ,enemyKey
+        Turn currentTurn = new Turn(TurnUsage.Attack, move, user.participantKey
+            , enemyKey
             , user.Pokemon.pokemonID
-            ,GetParticipant(enemyKey).Pokemon.pokemonID);
+            , GetParticipant(enemyKey).Pokemon.pokemonID);
         _turnBasedCombatHandler.SaveTurn(currentTurn);
     }
 

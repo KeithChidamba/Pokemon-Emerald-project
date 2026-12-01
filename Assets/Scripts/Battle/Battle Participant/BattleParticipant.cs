@@ -63,7 +63,6 @@ public class BattleParticipant : MonoBehaviour,IInjectable
     
     public List<Pokemon> expReceivers;
     [SerializeField]private bool handlingFaintEvent;
-    public event Action OnPokemonFaint;
     
     public StatusEffectAnimationHandler statusAnimationHandler;
     
@@ -247,8 +246,6 @@ public class BattleParticipant : MonoBehaviour,IInjectable
         if (Pokemon.hp > 0) return;
         
         if (_battleHandler.HasFaintedParticipant(this)) return;
-        
-        OnPokemonFaint?.Invoke();
         
         Pokemon.statusEffect = StatusEffect.None;
         _battleHandler.AddFaintedParticipant(this);

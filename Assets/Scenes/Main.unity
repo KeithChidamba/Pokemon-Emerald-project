@@ -1232,7 +1232,6 @@ MonoBehaviour:
   pokemonState:
     pokemon: {fileID: 0}
     healthPhase: 0
-    preventExpGain: 0
     handleEvolutionExternally: 0
     canEvolve: 0
   rawName: 
@@ -4417,7 +4416,6 @@ MonoBehaviour:
   pokemonState:
     pokemon: {fileID: 0}
     healthPhase: 0
-    preventExpGain: 0
     handleEvolutionExternally: 0
     canEvolve: 0
   rawName: 
@@ -311515,7 +311513,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   testEnemy: {fileID: 11400000, guid: 5238f365b03e6915990daeb1ed32a861, type: 2}
-  currentPlayTest: {fileID: 11400000, guid: e28aefe0901275025900d98fd92efc19, type: 2}
+  currentPlayTest: {fileID: 11400000, guid: b995c67299d489a50a78b484368047ec, type: 2}
 --- !u!224 &976354267 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 8496471204131458575, guid: ce406a2a936170564ad3b6bb0830ca65, type: 3}
@@ -317679,7 +317677,6 @@ MonoBehaviour:
   walkSpeed: 4
   runSpeed: 6
   runningInput: 0
-  canRun: 0
   usingBike: 0
   canUseBike: 1
   xAxisInput: 0
@@ -325322,7 +325319,6 @@ MonoBehaviour:
   pokemonState:
     pokemon: {fileID: 0}
     healthPhase: 0
-    preventExpGain: 0
     handleEvolutionExternally: 0
     canEvolve: 0
   rawName: 
@@ -350108,7 +350104,6 @@ MonoBehaviour:
   pokemonState:
     pokemon: {fileID: 0}
     healthPhase: 0
-    preventExpGain: 0
     handleEvolutionExternally: 0
     canEvolve: 0
   rawName: 
