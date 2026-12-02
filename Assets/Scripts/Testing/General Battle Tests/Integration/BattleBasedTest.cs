@@ -33,6 +33,14 @@ public class BattleBasedTest : IntegrationTest
         _turnBasedCombatHandler.OnNewTurn -= DetermineTurnUsage;
         _turnBasedCombatHandler.OnTurnEventsCompleted -= LogSuccess;
     }
+
+    private void CleanUp()
+    {
+        //Just in-case, some tests end the battle naturally and don't clean this
+        _battleHandler.OnBattleEnd -= CleanUp;
+        _turnBasedCombatHandler.OnNewTurn -= DetermineTurnUsage;
+        _turnBasedCombatHandler.OnTurnEventsCompleted -= LogSuccess;
+    }
     protected void EndTest(bool testPassed)
     {
         SetTestStatus(testPassed);
@@ -67,6 +75,7 @@ public class BattleBasedTest : IntegrationTest
         
         _turnBasedCombatHandler.OnNewTurn += DetermineTurnUsage;
         _turnBasedCombatHandler.OnTurnEventsCompleted += LogSuccess;
+        _battleHandler.OnBattleEnd += CleanUp;
         
         yield return _battleHandler.SetBattleTypeAndStart(testEnemy);
         

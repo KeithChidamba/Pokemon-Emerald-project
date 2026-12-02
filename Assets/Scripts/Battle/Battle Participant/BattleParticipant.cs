@@ -102,7 +102,7 @@ public class BattleParticipant : MonoBehaviour,IInjectable
         pokemonState = new PokemonStateHandler(_container);
         
         currentCoolDown = new TurnCoolDown(this, _moveUsageHandler);
-        currentMoveLock = new MoveLockData { moveLocked = false,moveToLock = null};
+        currentMoveLock = new MoveLockData { moveLocked = false,moveToLock = string.Empty};
         _defaultImagePosition = pokemonImage.rectTransform.anchoredPosition;
         _uiRect = participantUI.GetComponent<RectTransform>();
         _defaultUIPosition = _uiRect.anchoredPosition; 

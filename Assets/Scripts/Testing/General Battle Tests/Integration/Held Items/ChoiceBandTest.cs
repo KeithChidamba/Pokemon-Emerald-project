@@ -112,7 +112,7 @@ public class ChoiceBandTest : BattleBasedTest
         {
            new("Check if player used tackle",()=>_moveUsageHistory[BattleParticipantKey.Player] == MoveName.Tackle),
            new("Choice band locked move",()=>player.currentMoveLock.moveLocked),
-           new("Check if the locked move is tackle", () => NameDB.NameMatch(player.currentMoveLock.moveToLock,MoveName.Tackle)),
+           new("Check if the locked move is tackle", () => NameDB.GetMoveName(MoveName.Tackle)==player.currentMoveLock.moveToLock),
            new("check if player got attack buff from choice band",()=>player.Pokemon.attack > player.statData.attack)
         });
         
@@ -135,7 +135,7 @@ public class ChoiceBandTest : BattleBasedTest
             new("Choice band locked move", ()=> enemy.currentMoveLock.moveLocked),
             
             new("Locked move is tackle",
-                ()=> NameDB.NameMatch(enemy.currentMoveLock.moveToLock,MoveName.Tackle)),
+                ()=> NameDB.GetMoveName(MoveName.Tackle)==enemy.currentMoveLock.moveToLock),
             
             new("check if enemy got attack buff from choice band",
                 ()=> enemy.Pokemon.attack > enemy.statData.attack)

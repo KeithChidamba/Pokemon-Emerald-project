@@ -462,7 +462,6 @@ public class BattleHandler : MonoBehaviour, IInjectable
     /// <summary>
     /// Start trainer battle without waiting on the routine
     /// </summary>
-    /// <param name="data"></param>
     public void StartBattle(TrainerData data)
     {
         StartCoroutine(SetBattleTypeAndStart(data));
@@ -706,39 +705,74 @@ public class BattleHandler : MonoBehaviour, IInjectable
         }
         return validList;
     }
+    
+    /// <summary>
+    /// A move is usable if it has PP left, or if the user holds a Leppa berry
+    /// that UseMove will spend to refill it.
+    /// </summary>
+    public bool CanUseMove(Move move, BattleParticipant user)
+    {
+        if (move.powerpoints > 0) return true;
+
+        return user.Pokemon.hasItem
+               && user.Pokemon.heldItem.itemName == NameDB.GetItem(ItemName.LeppaBerry);
+    }
+   
     public void LoadMoveInputAndText()
-    { 
+    {
         var currentPlayerParticipant = GetCurrentParticipant();
-        bool emptyMoves = currentPlayerParticipant.Pokemon.moveSet.Count(m=>m.powerpoints > 0) == 0;
-        if (emptyMoves)
+
+        //a Leppa berry counts as available PP, only struggle when nothing can be used
+        bool noUsableMoves = !currentPlayerParticipant.Pokemon.moveSet
+            .Any(m => CanUseMove(m, currentPlayerParticipant));
+        if (noUsableMoves)
         {
             _turnBasedCombatHandler.SaveStruggleTurn(currentPlayerParticipant);
             return;
         }
-        
+
         if (currentPlayerParticipant.currentMoveLock.moveLocked)
         {
-            var move = currentPlayerParticipant.currentMoveLock.moveToLock;
-            var moveIndex = currentPlayerParticipant.Pokemon.moveSet.FindIndex(m=>m.moveName==move.moveName);
+            var lockedMove = currentPlayerParticipant.currentMoveLock.moveToLock;
+            var moveIndex = currentPlayerParticipant.Pokemon.moveSet
+                .FindIndex(m => m.moveName == lockedMove);
+
+            //the lock holds the player to this one move, so if it has no PP left and no Leppa
+            //berry can refill it, the player has nothing to pick and must struggle, otherwise
+            //UseMove would silently save no turn and the turn order would stall
+            var lockedMoveInSet = currentPlayerParticipant.Pokemon.moveSet[moveIndex];
+            if (!CanUseMove(lockedMoveInSet, currentPlayerParticipant))
+            {
+                _turnBasedCombatHandler.SaveStruggleTurn(currentPlayerParticipant);
+                return;
+            }
+
             AllowEnemySelection(moveIndex);
             return;
         }
-       
+
         SelectMove(0); //visual purposes
-        
+
         var moveSelectables = new List<SelectableUI>();
         for (var i = 0; i < currentPlayerParticipant.Pokemon.moveSet.Count; i++)
         {
             availableMovesText[i].text = currentPlayerParticipant.Pokemon.moveSet[i].moveName;
             var moveIndex = i;
-            moveSelectables.Add( new (availableMovesText[i].gameObject,() => AllowEnemySelection(moveIndex),true));
+            moveSelectables.Add(new(availableMovesText[i].gameObject, () =>
+            {
+                //a 0 PP move with no berry would reach UseMove and silently save no turn,
+                //leaving the player stuck on the menu, so don't let it be selected
+                var selected = currentPlayerParticipant.Pokemon.moveSet[moveIndex];
+                if (!CanUseMove(selected, currentPlayerParticipant)) return;
+                AllowEnemySelection(moveIndex);
+            }, true));
         }
-        
-        _inputStateHandler.ChangeInputState(new (InputStateName.PokemonBattleMoveSelection
-            ,InputStateGroup.PokemonBattle,false,
+
+        _inputStateHandler.ChangeInputState(new(InputStateName.PokemonBattleMoveSelection
+            , InputStateGroup.PokemonBattle, false,
             movesUI, InputDirection.Grid, moveSelectables,
-            moveSelector,true,true,ResetMoveUsability,ResetMoveUsability));
-        
+            moveSelector, true, true, ResetMoveUsability, ResetMoveUsability));
+
         for (var i = currentPlayerParticipant.Pokemon.moveSet.Count; i < 4; i++)
         {
             //only show available moves
@@ -750,22 +784,26 @@ public class BattleHandler : MonoBehaviour, IInjectable
             movesUI.SetActive(false);
         }
     }
+    
     public void UseMove(Move move,BattleParticipant user, BattleParticipantKey enemyKey)
     {
         if (move.powerpoints == 0)
         {
             var leppaBerry = NameDB.GetItem(ItemName.LeppaBerry);
-            if (user.Pokemon.hasItem && user.Pokemon.heldItem.itemName == leppaBerry)
-            {
-                move.powerpoints = 10;
-            }
-            else
+            var canRefill = user.Pokemon.hasItem
+                            && user.Pokemon.heldItem.itemName == leppaBerry;
+            if (!canRefill)
             {
                 //no turn gets saved
                 Debug.LogWarning($"{user.Pokemon.pokemonDisplayName} tried to use {move.moveName} with 0 PP");
                 return;
             }
+
+            move.powerpoints = 10;
+            user.Pokemon.RemoveHeldItem();
+            _dialogueHandler.DisplayBattleInfo($"{user.Pokemon.pokemonDisplayName}'s Leppa berry restored Powerpoints");
         }
+
         
         move.powerpoints--;
 

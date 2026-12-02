@@ -273,12 +273,9 @@ public class EnemyAiHandler
     
     private bool IsMoveUsable(Move move)
     {
-        if (move.powerpoints > 0) return true;
-        
-        return participant.Pokemon.hasItem
-               && participant.Pokemon.heldItem.itemName == NameDB.GetItem(ItemName.LeppaBerry);
+        return _battleHandler.CanUseMove(move, participant);
     }
-
+   
     private void UseSelectedMove()
     {
         var usableMoves = participant.Pokemon.moveSet.Where(IsMoveUsable).ToList();
@@ -288,11 +285,21 @@ public class EnemyAiHandler
             return;
         }
 
-        //a locked move is only honoured while it can actually be used
-        var candidates = participant.currentMoveLock.moveLocked
-                         && IsMoveUsable(participant.currentMoveLock.moveToLock)
-            ? new List<Move> { participant.currentMoveLock.moveToLock }
-            : usableMoves;
+        List<Move> candidates = usableMoves;
+        if (participant.currentMoveLock.moveLocked)
+        {
+            //live lookup, the stored lock reference can be stale
+            var lockedMove = participant.Pokemon.moveSet
+                .FirstOrDefault(m => m.moveName == participant.currentMoveLock.moveToLock);
+
+            //locked into a move that cannot be used: struggle, same as the player
+            if (lockedMove == null || !IsMoveUsable(lockedMove))
+            {
+                _turnBasedCombatHandler.SaveStruggleTurn(participant);
+                return;
+            }
+            candidates = new List<Move> { lockedMove };
+        }
 
         //moveIndex is relative to `candidates`, not the full moveset
         var selectedMoveData = GetBestMoveDecision(candidates);

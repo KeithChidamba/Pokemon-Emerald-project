@@ -156,6 +156,9 @@ public class BattleIntro : MonoBehaviour,IInjectable
     {
         var participants = _battleHandler.GetParticipants;
 
+        var defaultIntroImagePos = participantIntroImages[2].rectTransform.anchoredPosition;
+        var defaultIntroImageSize = participantIntroImages[2].rectTransform.sizeDelta;
+        
         for (var i=0;i<4;i++)
         {
             if (!participants[i].isActive)
@@ -163,10 +166,18 @@ public class BattleIntro : MonoBehaviour,IInjectable
                 participantIntroImages[i].gameObject.SetActive(false);
                 continue;
             }
-            
+
+            if (participants[i].isPlayer)
+            {
+                participantIntroImages[i].sprite = playerSprite;
+            }
+            else
+            {
+                participantIntroImages[i].sprite =  participants[i].Pokemon.frontPicture;
+                participantIntroImages[i].rectTransform.sizeDelta = new Vector2(200, 200);
+                participantIntroImages[i].rectTransform.anchoredPosition = new Vector2(-10, 70);
+            }
             participantIntroImages[i].gameObject.SetActive(true);
-            participantIntroImages[i].sprite = participants[i].isPlayer?
-               playerSprite: participants[i].Pokemon.frontPicture;
         }
         
         yield return MainIntroSequence();
@@ -184,6 +195,9 @@ public class BattleIntro : MonoBehaviour,IInjectable
         
         wildParticipant.pokemonImage.gameObject.SetActive(true);
         participantIntroImages[2].gameObject.SetActive(false); 
+        participantIntroImages[2].rectTransform.sizeDelta = defaultIntroImageSize;
+        participantIntroImages[2].rectTransform.anchoredPosition = defaultIntroImagePos;
+        
         
         StartCoroutine(PokemonIntroAnimation(wildParticipant));
         StartCoroutine(PokemonIntroAnimationMovement(wildParticipant,false));

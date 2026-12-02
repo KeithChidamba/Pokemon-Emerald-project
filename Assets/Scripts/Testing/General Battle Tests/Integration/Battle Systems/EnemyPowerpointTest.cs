@@ -88,8 +88,35 @@ public class EnemyPowerpointTest : BattleBasedTest
                 0, BattleParticipantKey.PlayerPartner,
                 BattleParticipantKey.EnemyPartner);
         });
-    }
+        
+        //Turn 4 - Hyper Beam is still at 0 PP but the enemy now holds a Leppa berry,
+        //the AI must treat Hyper Beam as usable again and UseMove must refill it
+        _sequencer.AddAction(() =>
+        {
+            GiveEnemyLeppaBerry();
 
+            _sequencer.UseMoveOnSpecific(
+                0, BattleParticipantKey.Player,
+                BattleParticipantKey.Enemy);
+        });
+        _sequencer.AddAction(() =>
+        {
+            _sequencer.UseMoveOnSpecific(
+                0, BattleParticipantKey.PlayerPartner,
+                BattleParticipantKey.EnemyPartner);
+        });
+    }
+    private void GiveEnemyLeppaBerry()
+    {
+        var enemy = _battleHandler.GetParticipant(BattleParticipantKey.Enemy);
+
+        var assetDirectory = DirectoryHandler.GetDirectory(AssetDirectory.Items)
+                             + NameDB.GetItem(ItemName.LeppaBerry);
+        var berry = InstanceFactory.CreateItem(Resources.Load<Item>(assetDirectory));
+        if (berry is null) throw new Exception("Leppa berry asset not found");
+
+        enemy.Pokemon.GiveItem(berry);
+    }
     private void TryConfigureEnemyAi()
     {
         var enemyKeys = new[] { BattleParticipantKey.Enemy, BattleParticipantKey.EnemyPartner };
@@ -160,6 +187,22 @@ public class EnemyPowerpointTest : BattleBasedTest
                 () => WaterGunPp == _waterGunStartPp - 1),
             new("Hyper Beam was not used at 0 PP",
                 () => HyperBeamPp == 0)
+        });
+        
+//Turn 4
+        _testCaseHandler.AddTestCase(new List<TestCaseCondition>
+        {
+            new("Leppa berry let the enemy use Hyper Beam at 0 PP (10 restored, 1 spent)",
+                () => HyperBeamPp == 9),
+            new("Leppa berry was consumed",
+                () =>
+                {
+                    var pokemon = _battleHandler.GetParticipant(BattleParticipantKey.Enemy).Pokemon;
+                    //the item may already be removed, or still be present with quantity 0
+                    return !pokemon.hasItem || pokemon.heldItem.quantity <= 0;
+                }),
+            new("Water Gun was not chosen while Leppa made Hyper Beam usable",
+                () => WaterGunPp == _waterGunStartPp - 1)
         });
         
         //for testing purposes, disable the switch style

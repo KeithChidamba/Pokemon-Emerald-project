@@ -1299,7 +1299,7 @@ MonoBehaviour:
     isExecutionTurn: 0
   additionalTypeImmunity: {fileID: 0}
   currentMoveLock:
-    moveToLock: {fileID: 0}
+    moveToLock: 
     moveLocked: 0
   playerExpSlider: {fileID: 0}
   singleBattleUI: []
@@ -4483,7 +4483,7 @@ MonoBehaviour:
     isExecutionTurn: 0
   additionalTypeImmunity: {fileID: 0}
   currentMoveLock:
-    moveToLock: {fileID: 0}
+    moveToLock: 
     moveLocked: 0
   playerExpSlider: {fileID: 0}
   singleBattleUI: []
@@ -325386,7 +325386,7 @@ MonoBehaviour:
     isExecutionTurn: 0
   additionalTypeImmunity: {fileID: 0}
   currentMoveLock:
-    moveToLock: {fileID: 0}
+    moveToLock: 
     moveLocked: 0
   playerExpSlider: {fileID: 752174744}
   singleBattleUI:
@@ -350171,7 +350171,7 @@ MonoBehaviour:
     isExecutionTurn: 0
   additionalTypeImmunity: {fileID: 0}
   currentMoveLock:
-    moveToLock: {fileID: 0}
+    moveToLock: 
     moveLocked: 0
   playerExpSlider: {fileID: 0}
   singleBattleUI: []

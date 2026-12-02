@@ -51,7 +51,7 @@ public class HeldItemHandler
                 {
                     if (attacker.participantKey != participant.participantKey) return;
                     _moveUsageHandler.OnMoveHit -= LockFirstSuccessfulMove;
-                    participant.currentMoveLock = new MoveLockData { moveLocked = true,moveToLock = moveUsed};
+                    participant.currentMoveLock = new MoveLockData { moveLocked = true,moveToLock = moveUsed.moveName};
                 }
                 void RemoveOnSwitchOut(BattleParticipant switchOutParticipant)
                 {
@@ -59,7 +59,7 @@ public class HeldItemHandler
                     _battleHandler.OnSwitchOut -= RemoveOnSwitchOut;
                     OnStatModified -= AccountForChoiceBand;
                     participant.currentMoveLock.moveLocked = false;
-                    participant.currentMoveLock.moveToLock = null;
+                    participant.currentMoveLock.moveToLock = string.Empty;
                 }
                 float AccountForChoiceBand(Stat statToModify, float initialStat)
                 {
@@ -83,7 +83,7 @@ public class HeldItemHandler
             yield break;
         }
         
-        if (heldItem.quantity == 0)
+        if (heldItem.quantity <= 0)
         {
             participant.Pokemon.RemoveHeldItem(); yield break; 
         }

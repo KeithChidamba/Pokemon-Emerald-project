@@ -24,7 +24,7 @@ public class MoveLockTest: EndToEndTest,IBattleTestable
                 ()=>NameDB.NameMatch(player.previousMoveData.move,MoveName.Tackle)),
             new("Choice band locked move",()=>player.currentMoveLock.moveLocked),
             new("Check if the locked move is tackle",
-                () => NameDB.NameMatch(player.currentMoveLock.moveToLock,MoveName.Tackle)),
+                () => NameDB.GetMoveName(MoveName.Tackle)==player.currentMoveLock.moveToLock),
         });
         AddTestCase("Choice band effect should be removed after switch", () => !player.currentMoveLock.moveLocked);
 
