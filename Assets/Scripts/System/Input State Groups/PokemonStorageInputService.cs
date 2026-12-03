@@ -83,8 +83,9 @@ public class PokemonStorageInputService: IInputGroup
             foreach (var icon in _pokemonStorageHandler.nonPartyIcons)
             { 
                 var newSelectable = new SelectableUI(icon.gameObject,
-                    ()=>_pokemonStorageHandler.SelectNonPartyPokemon(icon.GetComponent<PcStoragePokemon>())
-                    , true);
+                    ()=>_pokemonStorageHandler
+                        .SelectNonPartyPokemon(icon.GetComponent<PcStoragePokemon>()));
+                
                 storageBoxSelectables.Add(newSelectable);
             }
 
@@ -99,9 +100,7 @@ public class PokemonStorageInputService: IInputGroup
         var storageSelectables = new List<SelectableUI>();
         for (int i = 0; i < PokemonStorageHandler.NumBoxes; i++)
         {
-            storageSelectables.Add(new(
-                _pokemonStorageHandler.boxTopVisualImage.gameObject
-                ,null, true));
+            storageSelectables.Add(new(_pokemonStorageHandler.boxTopVisualImage.gameObject));
         }
         _pokemonStorageHandler.initialSelector.transform.rotation = Quaternion.Euler(0, 0, 0);
         _inputStateHandler.ChangeInputState(new (InputStateName.PokemonStorageBoxChange,

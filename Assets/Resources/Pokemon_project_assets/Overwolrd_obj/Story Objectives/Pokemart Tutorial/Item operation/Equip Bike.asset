@@ -19,5 +19,7 @@ MonoBehaviour:
     boundaries:
     - direction: 1
       limit: -17
+  restrictedInteractions: 06000000
+  blockTeleports: 0
   itemForObjective: {fileID: 11400000, guid: a819e7d56f1aaaa0fba891b8d46a7b97, type: 2}
   itemObjectiveType: 0

@@ -19,6 +19,8 @@ MonoBehaviour:
     boundaries:
     - direction: 1
       limit: -71
+  restrictedInteractions: 
+  blockTeleports: 0
   npcName: Sensei
   npcData:
     npcPosition: {x: 50, y: -69, z: 0}

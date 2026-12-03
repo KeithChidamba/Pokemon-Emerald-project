@@ -336,7 +336,7 @@ public class TypingInterfaceHandler : MonoBehaviour,IInjectable
 
       foreach( var selectableObject in characterSelectables)
       {
-         typingSelectables.Add( new(selectableObject, InputCharacterValue,true) );
+         typingSelectables.Add( new(selectableObject, InputCharacterValue) );
       }
       currentCharacterIndex = 0;
       _inputStateHandler.ChangeInputState(new  (InputStateName.TypingInterfaceNavigation,
@@ -348,9 +348,9 @@ public class TypingInterfaceHandler : MonoBehaviour,IInjectable
    {
       var optionSelectables = new List<SelectableUI>
       {
-         new(interfaceOptions[0], SwapInterface,true) ,
-         new(interfaceOptions[1], ResetCharacterValue,true) ,
-         new(interfaceOptions[2], FinalizeInput,true) 
+         new(interfaceOptions[0], SwapInterface) ,
+         new(interfaceOptions[1], ResetCharacterValue) ,
+         new(interfaceOptions[2], FinalizeInput) 
       };
       _inputStateHandler.ChangeInputState(new  (InputStateName.TypingInterfaceOptions,
          InputStateGroup.TypingInterface,false,null,

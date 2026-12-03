@@ -41,5 +41,5 @@ public enum OverworldInteractionType
     PlantBerry,
     PickBerry,
     WaterBerryTree,
-    Fish
+    Fish,PC
 }

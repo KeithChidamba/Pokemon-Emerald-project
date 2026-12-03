@@ -66,7 +66,7 @@ public class GameLoadingHandler : MonoBehaviour,IInjectable
             _saveDataExists = false;
             uploadButton.SetActive(true);
             loadButton.SetActive(false);
-            menuSelectables.Add(new(uploadButton, _saveHandler.UploadSaveZip, true));
+            menuSelectables.Add(new(uploadButton, _saveHandler.UploadSaveZip));
         }
         else
         {
@@ -74,10 +74,10 @@ public class GameLoadingHandler : MonoBehaviour,IInjectable
             loadButton.SetActive(_saveDataExists);
             if(_saveDataExists)
             {
-                menuSelectables.Add(new(loadButton, ()=>StartGame(), true));
+                menuSelectables.Add(new(loadButton, ()=>StartGame()));
             }
         }
-        menuSelectables.Add(new(newGameButton, NewGame, true));
+        menuSelectables.Add(new(newGameButton, NewGame));
         
         _inputStateHandler.ChangeInputState(new (InputStateName.StartMenu,
             InputStateGroup.None,false,

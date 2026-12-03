@@ -360,7 +360,7 @@ public class PokemonStorageHandler : MonoBehaviour,IInjectable
         if (currentUsageState is PCUsageState.Move or PCUsageState.Withdraw)
         {
             var storageSelectables = new List<SelectableUI>{
-                new(storageBoxExit.gameObject, ClosePC, true)
+                new(storageBoxExit.gameObject, ClosePC)
             };
             storageUI.SetActive(true);
             _inputStateHandler.ChangeInputState(new (InputStateName.PokemonStorageExit,
@@ -372,7 +372,7 @@ public class PokemonStorageHandler : MonoBehaviour,IInjectable
         {
             if (_pokemonPartyHandler.Party.Count == 1)
             {
-                _dialogueHandler.DisplayDetails("There must be at least 2 pokemon in your team");
+                _dialogueHandler.DisplayDetails("There must be at least 2 pokemon in your team to continue Deposit operations");
                 ClosePC();
                 return;
             }
@@ -385,10 +385,10 @@ public class PokemonStorageHandler : MonoBehaviour,IInjectable
             for (var i = 0; i < _pokemonPartyHandler.Party.Count; i++)
             {
                 var icon = partyPokemonIcons[i];
-                partySelectables.Add(new(icon.gameObject, () => SelectPartyPokemon(icon), true));
+                partySelectables.Add(new(icon.gameObject, () => SelectPartyPokemon(icon)));
             }
 
-            partySelectables.Add(new(exitParty, ClosePC, true));
+            partySelectables.Add(new(exitParty, ClosePC));
 
             _inputStateHandler.ChangeInputState(new(InputStateName.PokemonStoragePartyNavigation,
                 InputStateGroup.PokemonStorage
@@ -427,6 +427,7 @@ public class PokemonStorageHandler : MonoBehaviour,IInjectable
     { 
        RemovePokemonIcons(isPartyIcons);
        ActivatePokemonIcons(isPartyIcons); 
+       _inputStateHandler.ResetSpecificUi(InputStateName.PokemonStoragePartyOptions,true);
        _inputStateHandler.ResetSpecificUi(InputStateName.PokemonStorageBoxOptions,true);
     }
     private void RemovePokemonIcons(bool isPartyIcons)
@@ -508,9 +509,9 @@ public class PokemonStorageHandler : MonoBehaviour,IInjectable
         //display options state
         var partyOptionsSelectables = new List<SelectableUI>
         {
-            new(storagePartyOptions[0], ()=>RemoveFromParty(icon),true),
-            new(storagePartyOptions[1], ()=>_gameUIHandler.ViewPokemonDetails(icon.pokemon), true),
-            new(storagePartyOptions[2], ()=>DeletePokemon(true,icon.partyPosition),true)
+            new(storagePartyOptions[0], ()=>RemoveFromParty(icon)),
+            new(storagePartyOptions[1], ()=>_gameUIHandler.ViewPokemonDetails(icon.pokemon)),
+            new(storagePartyOptions[2], ()=>DeletePokemon(true,icon.partyPosition))
         };
 
         _inputStateHandler.ChangeInputState(new  (InputStateName.PokemonStoragePartyOptions, InputStateGroup.PokemonStorage
@@ -564,12 +565,12 @@ public class PokemonStorageHandler : MonoBehaviour,IInjectable
             var boxOptionsSelectables = new List<SelectableUI>();
             if (currentUsageState == PCUsageState.Move)
             {
-                boxOptionsSelectables.Add(new(movePokemonUIOption,StartMovingOperation, true));
+                boxOptionsSelectables.Add(new(movePokemonUIOption,StartMovingOperation));
                 movePokemonUIOption.SetActive(true);
             }
-            boxOptionsSelectables.Add(new(storageOptions[0], AddPokemonToParty, true));
-            boxOptionsSelectables.Add(new(storageOptions[1], ViewNonPartyPokemonDetails, true));
-            boxOptionsSelectables.Add(new(storageOptions[2], () => DeletePokemon(false), true));
+            boxOptionsSelectables.Add(new(storageOptions[0], AddPokemonToParty));
+            boxOptionsSelectables.Add(new(storageOptions[1], ViewNonPartyPokemonDetails));
+            boxOptionsSelectables.Add(new(storageOptions[2], () => DeletePokemon(false)));
             
             _inputStateHandler.ChangeInputState(new  (InputStateName.PokemonStorageBoxOptions,
                 InputStateGroup.PokemonStorage
@@ -586,30 +587,26 @@ public class PokemonStorageHandler : MonoBehaviour,IInjectable
     }
     private void RemoveFromParty(PcPartyPokemon partyPokemon)
     {
-        if (_pokemonPartyHandler.Party.Count > 1)
-        {
-            storagePartyOptionsParent.SetActive(true);
-            storageOptionsText.text = "Deposit into which BOX?";
-            currentNavState = PCNavState.SelectingBoxDeposit;
+        //There will always be at least 2 pokemon at this point
+        storagePartyOptionsParent.SetActive(true);
+        storageOptionsText.text = "Deposit into which BOX?";
+        currentNavState = PCNavState.SelectingBoxDeposit;
             
-            foreach (var arrow in depositGreyArrows)
-            {
-                arrow.ChangeActiveState(currentNavState == PCNavState.SelectingBoxDeposit);
-            }
-
-            var boxSelection = new List<SelectableUI>();
-            for(int i=0;i<NumBoxes;i++)
-            {
-                var boxNumber = i + 1;
-                boxSelection.Add(new(null,()=>SendToPC(boxNumber,partyPokemon),true));
-            }
-            _inputStateHandler.ChangeInputState(new  (InputStateName.PokemonStorageDepositSelection, InputStateGroup.PokemonStorage
-                , stateDirection:InputDirection.Horizontal,selectableUis: boxSelection,selecting:true,onExit:RemoveDepositUI));
-            boxDepositUI.SetActive(true);
-            DisplayBoxCapacity(0);
+        foreach (var arrow in depositGreyArrows)
+        {
+            arrow.ChangeActiveState(currentNavState == PCNavState.SelectingBoxDeposit);
         }
-        else
-            _dialogueHandler.DisplayDetails("There must be at least 1 pokemon in your team");
+
+        var boxSelection = new List<SelectableUI>();
+        for(int i=0;i<NumBoxes;i++)
+        {
+            var boxNumber = i + 1;
+            boxSelection.Add(new(null,()=>SendToPC(boxNumber,partyPokemon)));
+        }
+        _inputStateHandler.ChangeInputState(new  (InputStateName.PokemonStorageDepositSelection, InputStateGroup.PokemonStorage
+            , stateDirection:InputDirection.Horizontal,selectableUis: boxSelection,selecting:true,onExit:RemoveDepositUI));
+        boxDepositUI.SetActive(true);
+        DisplayBoxCapacity(0);
     }
 
     private void RemoveDepositUI()
@@ -667,10 +664,11 @@ public class PokemonStorageHandler : MonoBehaviour,IInjectable
         movingPokemon = true;
         _inputStateHandler.ResetSpecificUi(InputStateName.PokemonStorageBoxOptions);
 
-        movingOperationData = new StorageBoxMovingData();
-        movingOperationData.pokemonID = selectedPokemonID;
-        movingOperationData.previousBoxIndex = currentBoxIndex;
-        movingOperationData.previousBoxPosition = currentIndexOfBox;
+        movingOperationData = new StorageBoxMovingData{
+            pokemonID = selectedPokemonID,
+            previousBoxIndex = currentBoxIndex,
+            previousBoxPosition = currentIndexOfBox
+        };
     }
     private void DeletePokemon(bool isPartyPokemon,int partyPosition=0)
     {
@@ -681,6 +679,7 @@ public class PokemonStorageHandler : MonoBehaviour,IInjectable
             _pokemonPartyHandler.RemoveMember(partyPosition);
             totalPokemonCount--;
             RefreshStorageUi(true);
+            OpenPC(PCUsageState.Deposit);
         }
         else
         {
@@ -724,8 +723,7 @@ public class PokemonStorageHandler : MonoBehaviour,IInjectable
             ClearPokemonData();
             RefreshStorageUi(false);
         }
-        else
-            _dialogueHandler.DisplayDetails("Party is full");
+        else _dialogueHandler.DisplayDetails("Party is full");
     }
 
     public void AddPokemonToStorage(Pokemon newPokemon)

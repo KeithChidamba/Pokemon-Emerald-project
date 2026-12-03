@@ -25,6 +25,8 @@ MonoBehaviour:
       limit: 8
     - direction: 4
       limit: 42
+  restrictedInteractions: 
+  blockTeleports: 0
   npcName: Sensei
   npcData:
     npcPosition: {x: 11, y: -43, z: 0}
@@ -35,6 +37,6 @@ MonoBehaviour:
     npcInteraction: {fileID: 0}
     npcInteractionMessage: Wow, even in this short amount of time, you've grown so
       much. This concludes my teachings. Explore more if you like, there might be
-      special happening down south.
+      something special happening down south.
   removeAfterInteraction: 0
   facePlayer: 1

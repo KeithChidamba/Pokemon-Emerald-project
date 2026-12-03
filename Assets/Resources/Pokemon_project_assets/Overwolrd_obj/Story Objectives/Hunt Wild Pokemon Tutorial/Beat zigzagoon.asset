@@ -24,6 +24,7 @@ MonoBehaviour:
     - direction: 1
       limit: -87
   restrictedInteractions: 
+  blockTeleports: 1
   objectiveOutline: 0
   encounterSourceForObjective: 2
   blockFighting: 0

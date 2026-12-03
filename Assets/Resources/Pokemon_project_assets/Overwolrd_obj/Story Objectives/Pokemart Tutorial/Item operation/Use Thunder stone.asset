@@ -15,7 +15,11 @@ MonoBehaviour:
   objectiveHeading: Use the thunder stone on pikachu
   objectiveType: 3
   playerBoundary:
-    isRestricting: 0
-    boundaries: []
+    isRestricting: 1
+    boundaries:
+    - direction: 1
+      limit: -71
+  restrictedInteractions: 
+  blockTeleports: 0
   itemForObjective: {fileID: 11400000, guid: f119188b4200e601a85c9ce3fa256f00, type: 2}
   itemObjectiveType: 1

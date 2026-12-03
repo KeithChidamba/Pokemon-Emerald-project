@@ -1,0 +1,14 @@
+{
+    "playerName": "HUV",
+    "trainerID": 59873,
+    "secretID": 38907,
+    "playerMoney": 4250,
+    "numBadges": 0,
+    "playerPosition": {
+        "x": 71.0,
+        "y": -30.0,
+        "z": 0.0
+    },
+    "location": 0,
+    "equippedItemName": "Bike"
+}

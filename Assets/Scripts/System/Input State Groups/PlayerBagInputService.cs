@@ -81,7 +81,7 @@ public class PlayerBagInputService : IInputGroup
             {
                 var itemSellSelectables = new List<SelectableUI>
                 {
-                    new(_playerBagHandler.sellingItemUI, _playerBagHandler.SellToMarket, true)
+                    new(_playerBagHandler.sellingItemUI, _playerBagHandler.SellToMarket)
                 };
             
                 _inputStateHandler.ChangeInputState(new(InputStateName.PlayerBagItemSell,

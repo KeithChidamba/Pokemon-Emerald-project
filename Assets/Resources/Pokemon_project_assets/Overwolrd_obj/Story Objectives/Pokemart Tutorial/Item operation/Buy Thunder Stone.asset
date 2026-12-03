@@ -15,10 +15,11 @@ MonoBehaviour:
   objectiveHeading: Purchase a Thunder stone from the market
   objectiveType: 5
   playerBoundary:
-    isRestricting: 0
+    isRestricting: 1
     boundaries:
     - direction: 1
-      limit: -87
+      limit: -71
   restrictedInteractions: 
+  blockTeleports: 0
   itemForObjective: {fileID: 11400000, guid: f119188b4200e601a85c9ce3fa256f00, type: 2}
   marketObjectiveType: 1

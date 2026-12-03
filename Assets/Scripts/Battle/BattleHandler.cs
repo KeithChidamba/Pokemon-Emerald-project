@@ -220,11 +220,9 @@ public class BattleHandler : MonoBehaviour, IInjectable
         var enemySelectables = new List<SelectableUI>
         {
             new(GetParticipant(BattleParticipantKey.Enemy).pokemonImage.gameObject,
-                () => ExecutePlayersMove(currentMoveIndex, currentEnemyKey)
-                , true),
+                () => ExecutePlayersMove(currentMoveIndex, currentEnemyKey)),
             new (GetParticipant(BattleParticipantKey.EnemyPartner).pokemonImage.gameObject, 
-                () => ExecutePlayersMove(currentMoveIndex,currentEnemyKey)
-                ,true)
+                () => ExecutePlayersMove(currentMoveIndex,currentEnemyKey))
         };
         
         _inputStateHandler.ChangeInputState(new (InputStateName.PokemonBattleEnemySelection
@@ -765,7 +763,7 @@ public class BattleHandler : MonoBehaviour, IInjectable
                 var selected = currentPlayerParticipant.Pokemon.moveSet[moveIndex];
                 if (!CanUseMove(selected, currentPlayerParticipant)) return;
                 AllowEnemySelection(moveIndex);
-            }, true));
+            }));
         }
 
         _inputStateHandler.ChangeInputState(new(InputStateName.PokemonBattleMoveSelection

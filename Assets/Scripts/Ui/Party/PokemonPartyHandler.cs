@@ -316,15 +316,15 @@ public class PokemonPartyHandler : MonoBehaviour,IInjectable
                     var partyOptionsSelectables = new List<SelectableUI>
                     {
                         new(partyOptions[0]
-                            , ()=>_gameUIHandler.ViewPokemonDetails(selectedMemberIndex,Party),true),
+                            , ()=>_gameUIHandler.ViewPokemonDetails(selectedMemberIndex,Party)),
         
                         new(partyOptions[1]
-                            , () => BeginMemberSwap(selectedMemberIndex),true),
+                            , () => BeginMemberSwap(selectedMemberIndex)),
         
                         new(partyOptions[2], _playerBagHandler.OpenBagToGiveItem,!selectedPokemon.hasItem),
         
-                        new(partyOptions[3]
-                            , () => _playerBagHandler.TakeItem(selectedMemberIndex),selectedPokemon.hasItem)
+                        new(partyOptions[3], () => _playerBagHandler.TakeItem(selectedMemberIndex)
+                            ,selectedPokemon.hasItem)
                     };
                     
                     partyOptionsSelectables.RemoveAll(s=>!s.canBeSelected);

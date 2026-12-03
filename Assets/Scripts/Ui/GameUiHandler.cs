@@ -156,7 +156,7 @@ public class GameUiHandler : MonoBehaviour,IInjectable
         var menuSelectables = new List<SelectableUI>();
             
         for (var i =0; i<menuOptionsMethods.Count;i++)
-            menuSelectables.Add( new(menuUiOptions[i],menuOptionsMethods[i],true) );
+            menuSelectables.Add( new(menuUiOptions[i],menuOptionsMethods[i]));
          
         SoundManager.Play(UiId.WindowOpen);
         
@@ -211,7 +211,7 @@ public class GameUiHandler : MonoBehaviour,IInjectable
         var bagSelectables = new List<SelectableUI>();
         for(var i = 0;i < _playerBagHandler.NumItems;i++)
         {
-            bagSelectables.Add( new(_playerBagHandler.bagItemsUI[i].gameObject,null,true) );
+            bagSelectables.Add( new(_playerBagHandler.bagItemsUI[i].gameObject));
         }
         
         _inputStateHandler.ChangeInputState(new (InputStateName.PlayerBagNavigation,
@@ -275,13 +275,12 @@ public class GameUiHandler : MonoBehaviour,IInjectable
         {
             var pokemonIndex = i;
             partySelectables.Add(new(_pokemonPartyHandler.memberCards[i].gameObject
-                , () => _pokemonPartyHandler.SelectMember(pokemonIndex), true));
+                , () => _pokemonPartyHandler.SelectMember(pokemonIndex)));
         }
         
         //closes the party
         partySelectables.Add(new(_pokemonPartyHandler.cancelButton,
-            _pokemonPartyHandler.ValidatePartyExit
-            , true));
+            _pokemonPartyHandler.ValidatePartyExit));
         
         _inputStateHandler.OnStateChanged += _pokemonPartyHandler.CheckStateUpdate;
         _pokemonPartyHandler.memberCards[0].ChangeVisibility(true);//initial visual set
@@ -320,9 +319,8 @@ public class GameUiHandler : MonoBehaviour,IInjectable
     {
         AddScreen();
         var detailsSelectables = new List<SelectableUI>{
-            new(null,null,true)
-            ,new(null,null,true)
-            ,new(null, AllowMoveUiNavigation,true)
+            new (),new ()
+            ,new(null, AllowMoveUiNavigation)
         };
         _inputStateHandler.ChangeInputState(new (InputStateName.PokemonDetails
             ,InputStateGroup.PokemonDetails, true,_pokemonDetailsHandler.uiParent,
@@ -344,7 +342,7 @@ public class GameUiHandler : MonoBehaviour,IInjectable
             for (var i = 0; i < _pokemonDetailsHandler.CurrentPokemon.moveSet.Count; i++)
             {
                 moveSelectables.Add(new(_pokemonDetailsHandler.moveNamesText[i].gameObject,
-                    () => _pokemonDetailsHandler.SelectMove(_inputStateHandler.currentState.currentSelectionIndex), true));
+                    () => _pokemonDetailsHandler.SelectMove(_inputStateHandler.currentState.currentSelectionIndex)));
             }
             _inputStateHandler.ChangeInputState(new (InputStateName.PokemonDetailsMoveSelection,InputStateGroup.PokemonDetails,
                 stateDirection:InputDirection.Vertical,selectableUis:moveSelectables, 
@@ -358,10 +356,11 @@ public class GameUiHandler : MonoBehaviour,IInjectable
     
         var pcUsageSelectables = new List<SelectableUI>
         {
-            new(_itemStorageHandler.pcItemOptions[0], _itemStorageHandler.ViewItemsToWithdraw, true),
-            new(_itemStorageHandler.pcItemOptions[1], _itemStorageHandler.OpenBagToDepositItem, true),
-            new(_itemStorageHandler.pcItemOptions[2], _itemStorageHandler.OpenBagToTossItem, true),
-            new(_itemStorageHandler.pcItemOptions[3], ()=>_inputStateHandler.ResetSpecificUi(InputStateName.ItemStorageUsage), true),
+            new(_itemStorageHandler.pcItemOptions[0], _itemStorageHandler.ViewItemsToWithdraw),
+            new(_itemStorageHandler.pcItemOptions[1], _itemStorageHandler.OpenBagToDepositItem),
+            new(_itemStorageHandler.pcItemOptions[2], _itemStorageHandler.OpenBagToTossItem),
+            new(_itemStorageHandler.pcItemOptions[3], 
+                ()=>_inputStateHandler.ResetSpecificUi(InputStateName.ItemStorageUsage)),
         };
         _inputStateHandler.ChangeInputState(new  (InputStateName.ItemStorageUsage,
             InputStateGroup.Bag,true,_itemStorageHandler.pcItemOptionsUI,
@@ -392,7 +391,10 @@ public class GameUiHandler : MonoBehaviour,IInjectable
         
         var pcUsageSelectables = new List<SelectableUI>();
         for (var i =0; i<pcUsageActions.Count;i++)
-            pcUsageSelectables.Add( new(_pokemonStorageHandler.pcPokemonOptions[i],pcUsageActions[i],true) );
+        {
+            pcUsageSelectables.Add(new(_pokemonStorageHandler.pcPokemonOptions[i]
+                , pcUsageActions[i]));
+        }
         
         _inputStateHandler.ChangeInputState(new  (InputStateName.PokemonStorageUsage,
             InputStateGroup.PokemonStorage,true,_pokemonStorageHandler.pcPokemonOptionsUI,
@@ -425,7 +427,7 @@ public class GameUiHandler : MonoBehaviour,IInjectable
         var martSelectables = new List<SelectableUI>();
         foreach(var item in _pokeMartHandler.storeItemsUI)
         {
-            martSelectables.Add(new(item.gameObject, null, true));
+            martSelectables.Add(new(item.gameObject));
         }
         _inputStateHandler.ChangeInputState(new  (InputStateName.MartItemNavigation
             ,InputStateGroup.PokeMart,true,
@@ -451,8 +453,7 @@ public class GameUiHandler : MonoBehaviour,IInjectable
 
         for (int i = 0; i<_gameSettingsHandler.gameSettings.Count; i++)
         {
-            gameSettingsSelectables.Add( new(_gameSettingsHandler.gameSettingsHeading[i]
-                ,null,true) );
+            gameSettingsSelectables.Add( new(_gameSettingsHandler.gameSettingsHeading[i]));
         }
         
         _inputStateHandler.ChangeInputState(new  (InputStateName.GameSettingsNavigation,
@@ -471,7 +472,7 @@ public class GameUiHandler : MonoBehaviour,IInjectable
         var gameSettingsSelectables = new List<SelectableUI>();
         foreach (var option in _gameSettingsHandler.currentSetting.settingOptions)
         {
-            gameSettingsSelectables.Add(new(option.gameObject, null, true));
+            gameSettingsSelectables.Add(new(option.gameObject));
         }
 
         _inputStateHandler.OnStateLoaded += SetSavedSetting;

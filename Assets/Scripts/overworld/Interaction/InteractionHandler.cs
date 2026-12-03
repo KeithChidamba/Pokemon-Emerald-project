@@ -111,8 +111,11 @@ public class InteractionHandler : MonoBehaviour,IInjectable
                     var interactableTile = PlayerTileHandler.FindTileAtPosition<InteractionTile>(interactionTilemap,tileInFrontOfPlayer);
                     if (interactableTile is not null)
                     {
-                        SoundManager.Play(UiId.Select);
-                        _dialogueHandler.StartInteraction(interactableTile.interaction);
+                        if(!restrictedInteractions.Contains(interactableTile.interaction.overworldInteraction))
+                        {
+                            SoundManager.Play(UiId.Select);
+                            _dialogueHandler.StartInteraction(interactableTile.interaction);
+                        }
                     }
                     else
                     {

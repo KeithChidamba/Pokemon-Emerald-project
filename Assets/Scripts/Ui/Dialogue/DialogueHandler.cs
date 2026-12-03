@@ -151,7 +151,9 @@ public class DialogueHandler : MonoBehaviour,IInjectable
         
         foreach (var option in dialogueOptionsManager.currentOptions)
         {
-            SelectableUI newOption = new (option.gameObject, () => SelectOption(option.optionIndex,currentInteraction), true);
+            SelectableUI newOption = new (option.gameObject, 
+                () => SelectOption(option.optionIndex,currentInteraction));
+            
             optionSelectables.Add( newOption);
         }
         

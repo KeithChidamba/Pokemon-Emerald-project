@@ -185,6 +185,7 @@ public class InputStateHandler : MonoBehaviour,IInjectable
         {
             if (!currentState.selectableUis[currentState.currentSelectionIndex].canBeSelected)
             {
+                SoundManager.Play(UiId.Failure);
                 return;
             }
             SoundManager.Play(UiId.Select);

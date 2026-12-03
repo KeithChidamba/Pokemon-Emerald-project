@@ -14,4 +14,22 @@ public class SelectableUI
         this.eventForUi = eventForUi;
         this.canBeSelected = canBeSelected;
     }
+    public SelectableUI(GameObject ui, Action eventForUi)
+    {
+        uiObject = ui;
+        this.eventForUi = eventForUi;
+        canBeSelected = true;
+    }
+    public SelectableUI(GameObject ui)
+    {
+        uiObject = ui;
+        eventForUi = null;
+        canBeSelected = true;
+    }
+    public SelectableUI()
+    {
+        uiObject = null;
+        eventForUi = null;
+        canBeSelected = true;
+    }
 }

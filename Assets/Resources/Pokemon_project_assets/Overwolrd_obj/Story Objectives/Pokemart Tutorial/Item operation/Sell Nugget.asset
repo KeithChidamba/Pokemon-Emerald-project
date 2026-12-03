@@ -19,6 +19,7 @@ MonoBehaviour:
     boundaries:
     - direction: 1
       limit: -88
-  restrictedInteractions: 
+  restrictedInteractions: 06000000
+  blockTeleports: 0
   itemForObjective: {fileID: 11400000, guid: fe3bc1f86d27d54dca1cddc8b56d7c60, type: 2}
   marketObjectiveType: 0

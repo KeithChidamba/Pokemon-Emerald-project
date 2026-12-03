@@ -21,7 +21,7 @@ MonoBehaviour:
   - Pokemon Storage
   - Item Storage
   - Cancel
-  overworldInteraction: 0
+  overworldInteraction: 6
   additionalInfoModules: []
   references:
     version: 2

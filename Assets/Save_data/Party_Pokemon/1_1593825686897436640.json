@@ -7,32 +7,32 @@
         "areaName": "Poke-Center",
         "levelCaptured": 11
     },
-    "pokemonID": 318565295099192726,
-    "personalityValue": 1272470122,
+    "pokemonID": 1593825686897436640,
+    "personalityValue": 1922422816,
     "isShiny": false,
     "hasGender": true,
     "gender": 1,
-    "hp": 27.0,
-    "maxHp": 30.0,
-    "attack": 19.0,
-    "defense": 16.0,
-    "specialAttack": 18.0,
-    "specialDefense": 19.0,
+    "hp": 15.0,
+    "maxHp": 29.0,
+    "attack": 17.0,
+    "defense": 14.0,
+    "specialAttack": 17.0,
+    "specialDefense": 18.0,
     "speed": 25.0,
-    "hpIv": 19.0,
-    "attackIv": 26.0,
-    "defenseIv": 28.0,
-    "specialAttackIv": 23.0,
-    "specialDefenseIv": 19.0,
-    "speedIv": 31.0,
+    "hpIv": 11.0,
+    "attackIv": 2.0,
+    "defenseIv": 19.0,
+    "specialAttackIv": 3.0,
+    "specialDefenseIv": 25.0,
+    "speedIv": 3.0,
     "hpEv": 0.0,
     "attackEv": 0.0,
     "defenseEv": 0.0,
     "specialAttackEv": 0.0,
     "specialDefenseEv": 0.0,
-    "speedEv": 0.0,
+    "speedEv": 1.0,
     "currentLevel": 11,
-    "currentExpAmount": 1001,
+    "currentExpAmount": 1095,
     "currentLevelExpAmount": 1001,
     "nextLevelExpAmount": 1331,
     "friendshipLevel": 120,
@@ -43,16 +43,16 @@
     "currentEvolutionLineIndex": 0,
     "hasItem": false,
     "abilityName": "Static",
-    "natureName": "Sassy",
+    "natureName": "Mild",
     "moveData": [
         {
-            "moveName": "growl",
-            "powerPoints": 40,
-            "maxPowerpoints": 40
+            "moveName": "quick attack",
+            "powerPoints": 28,
+            "maxPowerpoints": 30
         },
         {
             "moveName": "thundershock",
-            "powerPoints": 29,
+            "powerPoints": 28,
             "maxPowerpoints": 30
         },
         {
@@ -61,9 +61,9 @@
             "maxPowerpoints": 30
         },
         {
-            "moveName": "quick attack",
-            "powerPoints": 30,
-            "maxPowerpoints": 30
+            "moveName": "thunder wave",
+            "powerPoints": 20,
+            "maxPowerpoints": 20
         }
     ],
     "evolutionName": "Raichu"

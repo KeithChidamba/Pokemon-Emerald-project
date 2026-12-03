@@ -36,7 +36,7 @@ public class PokemartInputService: IInputGroup
             _pokeMartHandler.quantityUI.SetActive(true);
             var itemQuantitySelectables = new List<SelectableUI>
             {
-                new(_pokeMartHandler.quantityUI,_pokeMartHandler.BuyItem,true)
+                new(_pokeMartHandler.quantityUI,_pokeMartHandler.BuyItem)
             };
             _inputStateHandler.ChangeInputState(new (InputStateName.MartItemPurchase,InputStateGroup.PokeMart
                 , stateDirection:InputDirection.Vertical, selectableUis:itemQuantitySelectables

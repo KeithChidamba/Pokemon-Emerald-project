@@ -19,4 +19,6 @@ MonoBehaviour:
     boundaries:
     - direction: 1
       limit: -16
+  restrictedInteractions: 06000000
+  blockTeleports: 0
   itemToPickup: {fileID: 11400000, guid: 9609db42823e121c6af99578f3efe888, type: 2}

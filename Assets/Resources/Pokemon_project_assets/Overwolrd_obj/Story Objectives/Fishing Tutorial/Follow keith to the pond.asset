@@ -25,6 +25,8 @@ MonoBehaviour:
       limit: 0
     - direction: 4
       limit: 19
+  restrictedInteractions: 
+  blockTeleports: 0
   npcName: keith
   npcData:
     npcPosition: {x: 2, y: -21, z: 0}
@@ -41,6 +43,6 @@ MonoBehaviour:
     numTilesToTravel: 15
   - direction: 1
     numTilesToTravel: 3
-  npcSpeed: 5
-  pauseDelay: 0.25
+  npcSpeed: 6
+  pauseDelay: 0.15
   waitForPlayer: 1
