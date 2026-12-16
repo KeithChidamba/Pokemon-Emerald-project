@@ -13,7 +13,7 @@
 [**▶ Play in Browser**](https://keithchidamba.github.io/Pokemon-Emerald-Build/) · [Build Repo](https://github.com/KeithChidamba/Pokemon-Emerald-Build)
 
 </div>
-[Architecture Guide](https://htmlpreview.github.io/?https://github.com/KeithChidamba/Pokemon-Emerald-project/blob/main/architecture.html)
+[Architecture Guide](https://htmlpreview.github.io/?https://github.com/KeithChidamba/Pokemon-Emerald-project/blob/refactor_testing/Pokémon Emerald Project – Architecture Guide.html)
 ---
 
 ## Table of Contents
