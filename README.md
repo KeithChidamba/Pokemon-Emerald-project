@@ -14,7 +14,7 @@
 
 </div>
 
-[Architecture Guide](https://htmlpreview.github.io/?https://github.com/KeithChidamba/Pokemon-Emerald-project/blob/refactor_testing/Architecture-Guide.html)
+[Architecture Guide](https://htmlpreview.github.io/?https://github.com/KeithChidamba/Pokemon-Emerald-project/blob/main/Architecture-Guide.html)
 
 ---
 
